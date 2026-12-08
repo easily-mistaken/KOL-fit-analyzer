@@ -79,14 +79,15 @@ https://overlapx.com/ai-video-production
 
 **Founder:** Tanmay Jain, https://www.linkedin.com/in/tanmay-jain5/
 
-**Needed from the owner before some listings (not on the site, never guess):**
-location (city, country), year founded, team size range.
+**Owner facts (2026-12-08):** location India, remote, no city (country only
+wherever the form allows it); founded 2025; team size 2-9. The owner chose
+not to make a LinkedIn company page for now.
 
 ## Priority and tracker
 
 | # | Where | Why it matters | Status | Profile URL |
 |---|-------|----------------|--------|-------------|
-| 1 | LinkedIn company page | Strongest entity signal; Google and AI read it; needed by most directories | todo | |
+| 1 | LinkedIn company page | Strongest entity signal; Google and AI read it | skipped by owner for now | |
 | 2 | Clutch (free profile) | Among the most-cited sources in AI agency answers; rank needs 2-3 client reviews | todo | |
 | 3 | Sortlist (free profile) | Also in every major AI engine's top cited sources | todo | |
 | 4 | Crunchbase (free) | Company facts source for AI tools and data sites | todo | |
@@ -94,3 +95,27 @@ location (city, country), year founded, team size range.
 | 6 | GoodFirms (free) | Agency directory, indexed lists by service | todo | |
 | 7 | Product Hunt: launch Creator Fit | Free tool, a real launch page that AI and Google index; links back | todo | |
 | 8 | Client reviews on Clutch from Avena, Webacy, CashXChain | Reviews are what move Clutch lists; ask the clients who gave testimonials | todo | |
+
+## Product Hunt: Creator Fit
+
+Not on Product Hunt yet (checked 2026-12-08). Four other products there are
+called "Overlap", so the name always carries the brand.
+
+- **Name:** Creator Fit by OverlapX
+- **Link:** https://overlapx.com/creator-fit
+- **Tagline (60 max):** See who actually engages with an X creator before you pay
+- **Description (260 max):** Paste your brand's X handle and a creator's. Creator Fit reads the creator's public posts and the accounts that engage with them, classifies that audience, and scores how well it matches the people you want to reach, with the evidence. Free.
+- **Topics:** Marketing, Twitter, Analytics, Influencer marketing
+- **Pricing:** Free
+- **Thumbnail:** `~/overlapx-assets/listing/overlapx-logo-400.png`
+- **Gallery:** screenshots of /creator-fit and of one report the owner is happy to show (no report is public by default; pick one from your history).
+- **Maker comment:**
+  Hi Product Hunt. I run OverlapX, a small studio that makes launch videos
+  for brands on X. Brands kept asking us which creators to pay to share
+  their launch, and follower counts were no help: they are cheap to buy and
+  say nothing about who is listening. So we built Creator Fit. You give it
+  your handle and a creator's, it looks at the accounts that actually like,
+  reply and repost, and tells you whether that audience is yours, with the
+  posts and accounts behind the score so you can check it. It is free, and
+  no account is needed. I would love to hear which signal you would want
+  added next.
