@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import {
   IDEA_BUDGETS,
+  IDEA_REPLY_TIME,
   IDEA_STYLES,
   VideoIdeaInputSchema,
   err,
@@ -12,6 +13,8 @@ import {
 import { prisma } from "@kol-fit/db";
 
 import { getClientIpHash } from "@/lib/client-ip";
+import { CONTACT } from "@/lib/agency/content";
+import { emailEnabled, sendEmail } from "@/lib/email";
 import { buildVideoIdeaNotification, notifyOperator } from "@/lib/notify";
 import { ensureOwnerId } from "@/lib/owner";
 
@@ -25,6 +28,8 @@ export const dynamic = "force-dynamic";
 /** Per browser and per IP per day, and site-wide per hour (bounds the Telegram pings). */
 const PER_CLIENT_PER_DAY = 3;
 const SITE_PER_HOUR = 40;
+/** Acknowledgement emails to visitors, site-wide per hour. */
+const ACKS_PER_HOUR = 10;
 
 function json<T>(body: ApiResponse<T>, status: number): NextResponse {
   return NextResponse.json(body, { status });
@@ -90,22 +95,67 @@ export async function POST(request: Request): Promise<NextResponse> {
         referenceUrl: input.referenceUrl,
         source: input.source,
         ipHash,
+        referrer: input.referrer,
+        landingPath: input.landingPath,
+        utm: input.utm,
       },
       select: { id: true },
     });
 
     const contact = ideaContactLabel(input.contactChannel, input.contactValue);
-    void notifyOperator(
-      buildVideoIdeaNotification({
-        brief: input.brief,
-        budget: IDEA_BUDGETS[input.budget],
-        style: input.style ? IDEA_STYLES[input.style] : null,
-        contact,
-        productUrl: input.productUrl,
-        referenceUrl: input.referenceUrl,
-        source: input.source,
-      })
-    );
+    const summary = buildVideoIdeaNotification({
+      brief: input.brief,
+      budget: IDEA_BUDGETS[input.budget],
+      style: input.style ? IDEA_STYLES[input.style] : null,
+      contact,
+      productUrl: input.productUrl,
+      referenceUrl: input.referenceUrl,
+      source: [input.source, input.utm, input.referrer].filter(Boolean).join(" | "),
+    });
+    // Two channels to the operator (Telegram, plus email when configured) so
+    // one failing never loses a lead; email leads also get an acknowledgement.
+    void notifyOperator(summary);
+    if (emailEnabled()) {
+      void sendEmail({
+        to: process.env.OPERATOR_EMAIL?.trim() || CONTACT.email,
+        subject: `Free video idea request: ${input.brief.slice(0, 60)}`,
+        text: summary,
+        ...(input.contactChannel === "email" ? { replyTo: input.contactValue } : {}),
+      });
+      // The acknowledgement goes to an address the visitor typed, so it must
+      // not become a spam relay: no visitor text in it, one per address per
+      // day, and its own site-wide hourly cap.
+      const [sameAddress, acksLastHour] =
+        input.contactChannel === "email"
+          ? await Promise.all([
+              prisma.videoIdeaRequest.count({
+                where: { contactChannel: "email", contactValue: input.contactValue, createdAt: { gte: day }, NOT: { id: row.id } },
+              }),
+              prisma.videoIdeaRequest.count({
+                where: { contactChannel: "email", createdAt: { gte: new Date(now - 3600_000) } },
+              }),
+            ])
+          : [1, 0];
+      if (input.contactChannel === "email" && sameAddress === 0 && acksLastHour <= ACKS_PER_HOUR) {
+        void sendEmail({
+          to: input.contactValue,
+          replyTo: CONTACT.email,
+          subject: "Got it: your free video idea from OverlapX",
+          text: [
+            "Hi,",
+            "",
+            "Thanks for asking OverlapX for a free video idea.",
+            `Tanmay will send yours ${IDEA_REPLY_TIME}.`,
+            "",
+            `Want to talk it through sooner? Book a 15-minute call: ${CONTACT.calendly}`,
+            "",
+            "Our work: https://overlapx.com/work",
+            "",
+            "OverlapX, launch videos for crypto, AI and startup brands on X",
+          ].join("\n"),
+        });
+      }
+    }
 
     return json(ok({ id: row.id, contact }), 201);
   } catch {

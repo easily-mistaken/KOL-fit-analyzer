@@ -14,26 +14,40 @@
 
 const TIMEOUT_MS = 5000;
 
-export async function notifyOperator(text: string): Promise<void> {
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim();
-  if (!token || !chatId) return;
-
+async function sendTelegramOnce(token: string, chatId: string, text: string): Promise<boolean> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
       signal: controller.signal,
     });
+    return res.ok;
   } catch {
-    // Swallow: best-effort only. (Do not log the error object — the request
-    // URL contains the bot token.)
+    // Do not log the error object: the request URL contains the bot token.
+    return false;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Best-effort operator ping. Checks Telegram actually accepted it and retries
+ * once (2026-12-08: a silently failed ping used to leave a lead in a table
+ * nobody was told about). Never throws; resolves to whether it was delivered,
+ * and logs a failure so it shows up in journalctl.
+ */
+export async function notifyOperator(text: string): Promise<boolean> {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim();
+  if (!token || !chatId) return false;
+  if (await sendTelegramOnce(token, chatId, text)) return true;
+  await new Promise((r) => setTimeout(r, 1500));
+  if (await sendTelegramOnce(token, chatId, text)) return true;
+  console.error("[notify] Telegram operator alert failed twice:", text.split("\n")[0]);
+  return false;
 }
 
 /** Compact operator-facing summary of a new detailed-report request. */
@@ -78,6 +92,8 @@ export function buildLeadNotification(input: {
   ];
   if (input.orgHandle || input.kolHandle) {
     lines.push(`Looking at: @${input.orgHandle ?? "?"} × @${input.kolHandle ?? "?"}`);
+    // They are a brand about to pay a creator: a studio prospect too.
+    lines.push("Studio angle: offer a free video idea or a call for the post.");
   }
   const base = process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (base) lines.push(`${base.replace(/\/+$/, "")}/admin/people`);

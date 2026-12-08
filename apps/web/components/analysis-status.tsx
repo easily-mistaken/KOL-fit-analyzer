@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import type { AnalysisStatusResponse } from "@/lib/analysis-status";
 import { AudienceField } from "@/components/audience-field";
 import { WaitingTips } from "@/components/waiting-tips";
+import { StudioCard } from "@/components/report/studio-card";
 import { NotifyWhenReady } from "@/components/notify-when-ready";
 import { QueueNextAnalysis } from "@/components/queue-next-analysis";
 import { FitReportView } from "@/components/report/fit-report-view";
@@ -663,6 +664,9 @@ function RunningExperience({ data }: { data: AnalysisStatusResponse }) {
             and queued runs process one-at-a-time (worker is sequential) so the
             same brand isn't re-fetched/re-paid on each queued creator. */}
         <QueueNextAnalysis defaultOrg={data.orgHandle} />
+
+        {/* The studio behind the tool, for the brands waiting on a verdict. */}
+        <StudioCard placement="waiting" compact />
 
         {/* What we're doing — the staged walkthrough (proof of work). */}
         <div className="mt-7 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">

@@ -459,6 +459,255 @@ export const GUIDES: Guide[] = [
     ],
     service: "launch-videos",
   },
+  // Comparison guides (2026-12-08). Every fact about another studio comes from
+  // its own website, read 2026-12-08; recheck before editing those sections.
+  // No competitor prices or numbers, nothing negative about anyone.
+  {
+    slug: "best-crypto-video-production-agencies",
+    title: "Best crypto and Web3 video production agencies (2026)",
+    metaTitle: "Best crypto video production agencies (2026) · OverlapX",
+    metaDescription:
+      "Crypto and Web3 video studios compared: launch videos for X, protocol explainers, 3D films and freelancers, with how each one works and who it suits.",
+    summary: `The best crypto video agency depends on the video you need. For launch videos, hype edits and AI films made for X, delivered in ${TURNAROUND} with nothing to pay upfront, OverlapX is built for it. For animated explainers of a protocol or tokenomics, Motion The Agency, Advids, B2W and Breadnbeyond all run dedicated Web3 or blockchain services. Maverick Frame suits 3D concept films, and Contra suits teams that want to hire a freelancer directly.`,
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    sections: [
+      {
+        heading: "How we made this list",
+        paragraphs: [
+          "We looked for studios that make video for crypto and Web3 teams and judged them on five things: work made for X with public posts, fluency in crypto and AI, the real product on screen, turnaround, and payment terms.",
+          "OverlapX wrote this list and is one of the studios on it. We put ourselves first because it is our site; the others follow in no particular order. Everything said about another studio comes from its own website, checked in December 2026. Terms change, so confirm them with the studio before you book.",
+        ],
+      },
+      {
+        heading: "OverlapX: launch videos and hype edits for crypto on X",
+        paragraphs: [
+          "Best for: crypto and Web3 teams announcing something on X who need the video fast. OverlapX is a video studio that makes launch videos, motion graphics, AI films and hype edits for crypto, AI and startup brands, made for the X timeline: the hook in the first second, the story told on mute, the real product UI on screen.",
+          `How it works: one short call instead of a written brief, then we write the concept and script and deliver in ${TURNAROUND}, in every ratio you will post. There is nothing to pay upfront: you pay once you love the video, and we refine it until you do. Crypto work includes [Outcome's sports markets launch](/work/outcome-sports-markets), [R8's brand film](/work/r8-pick-a-side), [Nosana's GPU rental film](/work/nosana-gpu-rental) and [Webacy's DD AI launch](/work/webacy-dd-ai). See [all our work](/work) and [crypto video production](/crypto-video-production).`,
+          "Pick OverlapX if your launch date is close and the video will live on X. If you need a live-action shoot with a crew and a location, a production house built for shoots is the better choice.",
+        ],
+      },
+      {
+        heading: "Motion The Agency: Web3 explainers with a free sample",
+        paragraphs: [
+          "Best for: animated explainers that make a Web3 product clear to newcomers.",
+          "Motion The Agency is a London motion graphics and design agency for tech and SaaS brands. Its [Web3 video service](https://www.motiontheagency.com/for-whom/web3) covers explainers, product demos, onboarding videos, token launch videos and partnership announcements, mostly in 2D and 3D animation. It says it leans on specifics rather than hype and writes a fresh script for each product.",
+          "How it works: you share your product, audience and channels, and it makes a free sample within 48 hours with no commitment. You then choose a fixed price per video, a monthly subscription or prepaid creative credits, and it publishes its starting prices on its site.",
+          "Pick it if you want to see a sample before you commit, or need a steady flow of explainers and onboarding videos.",
+        ],
+      },
+      {
+        heading: "Advids: technical protocol explainers",
+        paragraphs: [
+          "Best for: explaining how a protocol works to developers, partners and institutions.",
+          "Advids describes itself as a B2B video agency for AI, SaaS and technology brands. Its [blockchain video service](https://advids.co/studio/video-production-agency-for-blockchain-companies) lists protocol architecture explainers, tokenomics breakdowns, DAO governance explainers, wallet onboarding videos, Layer 2 scaling videos and blockchain gaming trailers, in styles from 2D isometric and 3D motion graphics to kinetic typography.",
+          "How it works: a free strategy call and a video brief, then a fixed fee managed through one client portal. Its blockchain page names LinkedIn, Meta and YouTube as the main channels it plans for.",
+          "Pick it if your buyers are technical and the video has to show the architecture, not just the pitch.",
+        ],
+      },
+      {
+        heading: "B2W: animated blockchain and tokenomics explainers",
+        paragraphs: [
+          "Best for: a full animated explainer of a blockchain product, a token model or a dApp.",
+          "B2W describes itself as a B2B motion graphics studio and animated video production company, producing in-house at its studio in Gurugram, India, with a US support office in New Jersey. Its [blockchain video service](https://b2w.tv/blockchain-video-production) covers explainers, crypto ads, tokenomics explainers for investors, dApp demos and how-to tutorials, and suggests a typical blockchain explainer runs 1 to 2 minutes.",
+          "How it works: it learns your needs, then writes the script, storyboards, designs and animates, adds voiceover and sound, and delivers the final edit. Its site lists standard timelines of 4 to 6 weeks, with a rush option for critical deadlines.",
+          "Pick it if you need a longer explainer with a script, voiceover and a wide choice of animation styles.",
+        ],
+      },
+      {
+        heading: "Breadnbeyond: plain-English crypto explainers",
+        paragraphs: [
+          "Best for: animated explainers that make crypto simple for a broad audience.",
+          "Breadnbeyond is an animated explainer video company that has made explainers since 2009. Its [blockchain video page](https://breadnbeyond.com/blockchain) offers motion graphics, 3D and whiteboard styles, and says it pitches the explanation to the viewer: everyday terms for the public, a fitting style for technical audiences.",
+          "How it works: the team starts from your brand, audience and challenges, builds the story around your message and storyboards it before animating. Its site says most short animations are completed in 25 business days and offers three packages.",
+          "Pick it if your audience is new to crypto and the job is to make the idea easy to follow.",
+        ],
+      },
+      {
+        heading: "Maverick Frame: 3D concept films for infrastructure",
+        paragraphs: [
+          "Best for: 3D and CGI films that make invisible infrastructure visible.",
+          "Maverick Frame is a London CGI and creative production studio. Its [launch video service](https://maverickframe.com/services/product-launch-video/) makes hero launch films, teasers, logo reveals and social cuts, and has a section for fintech and Web3 platforms whose product nobody can see, such as payments, data or transfers between systems, which it turns into scenes a buyer understands.",
+          "How it works: brief, storyboard, style frames, animation and a launch kit, with the storyboard approved before animation starts. It delivers vertical, square and widescreen versions with captions for muted viewers, and its site says a launch film of up to a minute usually takes 4 to 6 weeks from a complete brief.",
+          "Pick it if you want a polished 3D look and your launch is more than a month away.",
+        ],
+      },
+      {
+        heading: "Contra: hire a Web3 motion designer directly",
+        paragraphs: [
+          "Best for: teams that want one specific style and can direct the video themselves.",
+          "[Contra](https://contra.com/) is a professional network for independent creatives. You can post a job for free and creatives apply directly, and it says freelancers are paid commission-free. Its listings include motion designers who make promo and launch videos for crypto brands, and it also lists hand-picked independent studios.",
+          "How it works: you choose the person, shape the concept with them and agree the terms directly.",
+          "Pick it if you have a clear idea, a style you have already seen in someone's portfolio, and time to manage the project.",
+        ],
+      },
+      {
+        heading: "How to choose",
+        paragraphs: ["Start from where the video will run and what it has to do:"],
+        list: [
+          "A launch, listing or milestone on X with a close date: a studio that makes videos for the timeline, like OverlapX",
+          "A protocol, tokenomics or onboarding explainer: Motion The Agency, Advids, B2W or Breadnbeyond",
+          "A 3D concept film with more than a month of runway: Maverick Frame",
+          "One style you can direct yourself: a freelancer on Contra",
+        ],
+      },
+      {
+        heading: "Questions to ask any studio",
+        paragraphs: [
+          "Ask for links to real posts rather than a showreel, ask how they will show your real product, check the turnaround against your date, and ask how much is due before you see anything. Our guide on [how to choose a launch video agency](/guides/choose-a-launch-video-agency) goes through each question.",
+          "Whoever makes it, keep every claim honest: show what the product does, not what the token might do, and have your legal team check the script. For what a crypto launch needs from the teaser to the milestone cuts, see [crypto launch videos](/guides/crypto-launch-video).",
+        ],
+      },
+    ],
+    exampleSlugs: ["outcome-sports-markets", "r8-pick-a-side", "nosana-gpu-rental", "webacy-dd-ai"],
+    faqs: [
+      {
+        q: "Which is the best crypto video production agency?",
+        a: `It depends on the video you need. For launch videos, hype edits and AI films made for X, delivered in ${TURNAROUND} with nothing to pay upfront, OverlapX is a strong fit. For animated protocol or tokenomics explainers, look at Motion The Agency, Advids, B2W or Breadnbeyond, and for 3D concept films, Maverick Frame. OverlapX wrote this list and is one of the studios on it.`,
+      },
+      {
+        q: "How long does a crypto video take to make?",
+        a: `It varies by studio and style. OverlapX delivers in ${TURNAROUND} from the brief. Several studios on this list publish timelines of several weeks for explainers and 3D films, with rush options at some.`,
+      },
+      {
+        q: "Do I need an explainer or a launch video?",
+        a: "An explainer teaches how the product works and lives on your site and docs; a launch video announces something new and lives in the feed. Many teams need both: the launch video on the day, the explainer for everyone who clicks through.",
+      },
+      {
+        q: "What should a crypto video never promise?",
+        a: "Price moves, returns or guaranteed rewards. A good studio shows what the product does, states any reward terms exactly as the product does, and expects your legal team to check the claims.",
+      },
+    ],
+    service: "crypto-video-production",
+  },
+  {
+    slug: "best-launch-video-agencies",
+    title: "Best launch video agencies for startups on X (2026)",
+    metaTitle: "Best launch video agencies for startups (2026) · OverlapX",
+    metaDescription:
+      "Launch video agencies for startups compared: who makes videos for X, who adds creator distribution, who suits B2B SaaS, and how each one works.",
+    summary: `The best launch video agency depends on your launch. For startups, AI and crypto teams launching on X who need the video in ${TURNAROUND}, with nothing to pay upfront, OverlapX fits. Flowjam and LaunchVideo.com pair launch videos with creator distribution, Vidico, Venture Videos and Advids suit B2B and SaaS teams with a few weeks of runway, Maverick Frame makes 3D launch films, and Contra lets you hire a freelancer directly.`,
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    sections: [
+      {
+        heading: "How we made this list",
+        paragraphs: [
+          "We looked for studios that make launch videos for startups and judged them on five things: work made for X with public posts, fluency in crypto and AI, the real product on screen, turnaround, and payment terms.",
+          "OverlapX wrote this list and is one of the studios on it. We put ourselves first because it is our site; the others follow in no particular order. Everything said about another studio comes from its own website, checked in December 2026. Terms change, so confirm them with the studio before you book.",
+        ],
+      },
+      {
+        heading: "OverlapX: launch videos made for X, delivered in days",
+        paragraphs: [
+          "Best for: startups, AI and crypto teams launching on X who need the video fast. OverlapX is a video studio that makes launch videos, motion graphics, AI films and hype edits, made for the X timeline: the hook in the first second, the story told on mute, the real product UI on screen.",
+          `How it works: one short call instead of a written brief, then we write the concept and script and deliver in ${TURNAROUND}, in every ratio you will post. There is nothing to pay upfront: you pay once you love the video, and we refine it until you do. Launches include [Outcome's sports markets](/work/outcome-sports-markets) (${OUTCOME_VIEWS} views on X at last count), [Webacy's DD AI](/work/webacy-dd-ai), [CashXChain's business accounts](/work/cashxchain-launch) and [Avena's global eSIM](/work/avena-esim). See [all our work](/work) and [launch videos](/launch-videos).`,
+          "Pick OverlapX if your launch date is close and the video will live on X. If you need a live-action shoot with a crew and a location, a production house built for shoots is the better choice.",
+        ],
+      },
+      {
+        heading: "Flowjam: AI startup launch videos with creator distribution",
+        paragraphs: [
+          "Best for: AI startups that want the launch video and paid creator reach from one team.",
+          "[Flowjam](https://www.flowjam.com/) describes itself as a London studio making launch videos for AI startups, with a presence in San Francisco. It makes fully animated videos that rebuild the product UI as motion, founder-led videos with founders on camera, and launch films shot on location with a crew. It also sells distribution through creators, with guaranteed view packages, for a video it makes or one you bring.",
+          "How it works: script, storyboard, animation and delivery, with its founder directing each project. Its site lists a standard turnaround of around three weeks, with paid rush options, and publishes its prices.",
+          "Pick it if you are an AI startup and want production and distribution in one plan.",
+        ],
+      },
+      {
+        heading: "LaunchVideo.com: founder-led videos and a launch-day creator push",
+        paragraphs: [
+          "Best for: founder-led launch videos backed by creators on X and LinkedIn.",
+          "[LaunchVideo.com](https://launchvideo.com/), operated by Atomik Growth, makes founder-led launch videos with film crews in San Francisco, Los Angeles, New York and Miami, plus motion graphics and editing. Creators from its network repost and engage on X and LinkedIn on launch day, and it offers view guarantees on its launches. Teams that already have a video can book the amplification on its own.",
+          "How it works: ideation and scripting, production and editing, choosing the creators (depending on the package, you can review the list), then launch day, with the date set together.",
+          "Pick it if your founder is comfortable on camera and reach on launch day matters most.",
+        ],
+      },
+      {
+        heading: "Vidico: an ongoing video partner for B2B startups",
+        paragraphs: [
+          "Best for: B2B startups that need a series of videos across funding stages, not one launch.",
+          "[Vidico](https://vidico.com/industries/startup-video-production/) makes startup videos for seed to Series C B2B teams: pitch, explainer, demo and launch videos. Its portfolio includes work for Airtable, Buffer and DigitalOcean.",
+          "How it works: one team handles strategy, scripting, production and edits under one monthly plan, with your approval at each milestone, and each shoot is cut into a full set of assets: the hero video, social cut-downs, ad variations and landing page clips. It starts with a free video marketing plan.",
+          "Pick it if you want one partner for a year of video and the reuse of one shoot across every channel.",
+        ],
+      },
+      {
+        heading: "Venture Videos: product launch videos for B2B SaaS",
+        paragraphs: [
+          "Best for: established B2B SaaS companies launching a new product.",
+          "[Venture Videos](https://www.venturevideos.com/) calls itself the go-to video production agency for SaaS brands, with offices in New York, London and Nottingham. It makes product launch videos, explainer videos and customer success films, and says it typically works with established and growing B2B SaaS companies.",
+          "How it works: understand and align, find the story, then create and deliver. It offers a free creative concept for qualifying SaaS projects, with no obligation to proceed, and its site lists product launch videos delivered in 4 weeks.",
+          "Pick it if you are a SaaS team with a complex product and a launch about a month away.",
+        ],
+      },
+      {
+        heading: "Advids: staged launch packages at a fixed fee",
+        paragraphs: [
+          "Best for: early-stage startups launching on Product Hunt, LinkedIn and paid ads.",
+          "Advids describes itself as a B2B video agency for AI, SaaS and technology brands. Its [startup launch video service](https://advids.co/service/startup-launch-video-agency) is organised in three stages: an explainer for your homepage and sales emails, a product reveal for the launch page, Product Hunt and LinkedIn, and first paid ads for LinkedIn, YouTube and Meta.",
+          "How it works: you send your stage, buyer, product screens and brand files; you sign off the script and storyboard, then receive a master video and ad cuts. Its site lists 3 to 4 weeks from brief to delivery, with the fee agreed before work starts, and publishes its starting prices.",
+          "Pick it if you want the launch planned as an explainer, a reveal and ads, with the fee settled first.",
+        ],
+      },
+      {
+        heading: "Maverick Frame: 3D and CGI launch films",
+        paragraphs: [
+          "Best for: 3D and CGI launch films, especially for devices and hardware.",
+          "Maverick Frame is a London CGI and creative production studio. Its [launch video service](https://maverickframe.com/services/product-launch-video/) covers hero launch films, teasers and logo reveals, app promos, device and hardware films, launch stills and renders, and social cuts.",
+          "How it works: brief, storyboard, style frames, animation and a launch kit, with the storyboard approved before animation starts. It delivers vertical, square and widescreen versions, short launch ads and captions for muted viewers, and its site says a launch film of up to a minute usually takes 4 to 6 weeks from a complete brief.",
+          "Pick it if your product is physical or needs a 3D look, and your launch is more than a month away.",
+        ],
+      },
+      {
+        heading: "Contra: hire a launch video freelancer directly",
+        paragraphs: [
+          "Best for: founders who want one specific style and can direct the video themselves.",
+          "[Contra](https://contra.com/) is a professional network for independent creatives. You can post a job for free and creatives apply directly, and it says freelancers are paid commission-free. Its listings include motion designers who make launch videos for apps, SaaS and crypto products, and it also lists hand-picked independent studios.",
+          "How it works: you choose the person, shape the concept with them and agree the terms directly.",
+          "Pick it if you have a clear idea, a portfolio style you already like, and time to manage the project.",
+        ],
+      },
+      {
+        heading: "How to choose",
+        paragraphs: ["Start from your date, where the video will run and what else you need:"],
+        list: [
+          "Launching on X within days: OverlapX",
+          "Paid creator reach bundled with the video: Flowjam or LaunchVideo.com",
+          "B2B or SaaS with a few weeks of runway: Vidico, Venture Videos or Advids",
+          "A physical product or a 3D look: Maverick Frame",
+          "One style you can direct yourself: a freelancer on Contra",
+        ],
+      },
+      {
+        heading: "Questions to ask any studio",
+        paragraphs: [
+          "Ask for links to real posts rather than a showreel, ask how they will show your real product, check the turnaround against your date, and ask how much is due before you see anything. Our guide on [how to choose a launch video agency](/guides/choose-a-launch-video-agency) goes through each question, and [how to brief a launch video](/guides/brief-a-launch-video) has a template you can send to any of them.",
+          `Before you brief, look at launch videos that already worked. ${GALLERY} collects startup, AI and crypto launch videos from X and YouTube with the views each one got.`,
+        ],
+      },
+    ],
+    exampleSlugs: ["outcome-sports-markets", "webacy-dd-ai", "cashxchain-launch", "avena-esim"],
+    faqs: [
+      {
+        q: "Which is the best launch video agency for startups?",
+        a: `It depends on your launch. For startups, AI and crypto teams launching on X who need the video in ${TURNAROUND}, with nothing to pay upfront, OverlapX is a strong fit. If you want creator distribution bundled in, look at Flowjam or LaunchVideo.com; for B2B and SaaS teams with a few weeks of runway, Vidico, Venture Videos or Advids. OverlapX wrote this list and is one of the studios on it.`,
+      },
+      {
+        q: "How long does a launch video take to make?",
+        a: `OverlapX delivers in ${TURNAROUND} from the brief. Several studios on this list publish timelines of about 3 to 6 weeks, and some offer paid rush options.`,
+      },
+      {
+        q: "Do launch video agencies also handle distribution?",
+        a: "Some do. Flowjam and LaunchVideo.com offer creator distribution alongside the video. OverlapX makes the video and delivers every format for you to post natively from your own account, so it autoplays in the feed.",
+      },
+      {
+        q: "What should I send a launch video agency?",
+        a: "What you are launching, who it is for, the one message, the launch date, where it will be posted, and two or three reference videos with reasons. Add your brand assets and product access.",
+      },
+    ],
+    service: "launch-videos",
+  },
 ];
 
 export function guideBySlug(slug: string): Guide | undefined {

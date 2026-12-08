@@ -7,13 +7,16 @@ import { ArrowRight, ArrowUpRight, Check, CheckCircle2, Mail, Plus } from "lucid
 import {
   COMPANY_EMAIL_MESSAGE,
   IDEA_BUDGETS,
+  IDEA_REPLY_TIME,
   IDEA_STYLES,
   IDEA_X_SENDER,
   isCompanyEmail,
   type IdeaContactChannel,
   type IdeaSource,
 } from "@kol-fit/shared/video-idea-options";
-import { LAUNCH_GALLERY } from "@/lib/agency/content";
+import { LANDING_KEY } from "@/components/click-tracker";
+import { CONTACT, LAUNCH_GALLERY } from "@/lib/agency/content";
+import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
 const FIELD =
@@ -118,7 +121,21 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
   const budgetRef = useRef<HTMLDivElement>(null);
   const contactRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
+  const startedRef = useRef(false);
   const sending = state.kind === "sending";
+
+  // A link from Creator Fit carries ?src=creator_fit, so the lead is credited
+  // to the tool (the page itself is static, so read it in the browser).
+  const [origin, setOrigin] = useState<IdeaSource>(source);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("src") === "creator_fit") setOrigin("creator_fit");
+  }, []);
+
+  function markStarted() {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    track("idea_form_start", origin);
+  }
 
   // The thank-you card is much shorter than the form it replaces, so on a
   // phone it would land above the viewport: bring it into view and focus it.
@@ -134,30 +151,41 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
     // Budget is checked here rather than with `required` on the hidden radios,
     // whose native bubble shows up in the wrong place on phones.
     if (!form.get("budget")) {
+      track("idea_form_error", "budget_missing");
       setBudgetMissing(true);
       budgetRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
       return;
     }
     const contact = String(form.get("contactValue") ?? "").trim();
     if (channel === "email" && contact.includes("@") && !isCompanyEmail(contact)) {
+      track("idea_form_error", "personal_email");
       setContactError(COMPANY_EMAIL_MESSAGE);
       contactRef.current?.focus();
       return;
     }
     setState({ kind: "sending" });
+    let landing: Record<string, string> = {};
+    try {
+      landing = JSON.parse(sessionStorage.getItem(LANDING_KEY) ?? "{}");
+    } catch {
+      // attribution is best-effort
+    }
     try {
       const res = await fetch("/api/video-ideas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...Object.fromEntries(form.entries()), contactChannel: channel, source }),
+        body: JSON.stringify({ ...Object.fromEntries(form.entries()), ...landing, contactChannel: channel, source: origin }),
       });
       const json = await res.json().catch(() => null);
       if (res.ok && json?.ok) {
+        track("idea_form_submit", origin);
         setState({ kind: "done", contact: json.data.contact || "you", channel });
       } else {
+        track("idea_form_error", res.status === 429 ? "rate_limited" : "server_validation");
         setState({ kind: "error", message: json?.error?.message ?? "Could not send that. Please try again." });
       }
     } catch {
+      track("idea_form_error", "network");
       setState({ kind: "error", message: "Could not send that. Check your connection and try again." });
     }
   }
@@ -194,8 +222,23 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
             We&apos;ll email your free video idea to <span className="font-medium text-foreground">{state.contact}</span>.
           </p>
         )}
+        <p className="mt-2 text-sm text-muted-foreground">You&apos;ll hear back {IDEA_REPLY_TIME}.</p>
+        <a
+          href={CONTACT.calendly}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-placement="idea_done"
+          className="mt-6 flex min-h-14 items-center justify-between gap-4 rounded-2xl bg-accent-primary px-5 py-3 text-accent-contrast transition-colors hover:bg-accent-hover"
+        >
+          <span>
+            <span className="block font-semibold">Want it faster? Book a 15-min call</span>
+            <span className="block text-sm opacity-80">Talk it through and get a clear quote before any work starts</span>
+          </span>
+          <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
         <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">While you wait</p>
-        <ul className="mt-3 grid gap-3">
+        <ul className="mt-3 grid gap-3" data-placement="idea_done">
           <li>
             <a
               href={LAUNCH_GALLERY.url}
@@ -231,6 +274,7 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
   return (
     <form
       onSubmit={onSubmit}
+      onChange={markStarted}
       className="relative overflow-hidden rounded-3xl border border-default bg-surface shadow-[0_24px_80px_-32px_rgba(0,0,0,0.6)]"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-primary/70 to-transparent" />

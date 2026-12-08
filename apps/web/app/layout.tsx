@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { Poppins } from "next/font/google";
 
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { ClickTracker } from "@/components/click-tracker";
 import "./globals.css";
 
 // Wordmark typeface — a round-geometric match to the finished "overlapx" logo,
@@ -102,6 +104,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           one level, so mirror it here to silence those extension-only mismatches. */}
       <body suppressHydrationWarning>
         {children}
+        <ClickTracker />
+        {/* Cloudflare Web Analytics: cookie-free visit counts. Installed by
+            hand because Cloudflare's automatic injection never reached the
+            edge-cached HTML. The token is public by design. Loaded after the
+            page is interactive so it never competes with the first paint. */}
+        {process.env.NODE_ENV === "production" ? (
+          <Script
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon='{"token": "e6d640d7ba7241d4951a52a75709661a"}'
+            strategy="afterInteractive"
+          />
+        ) : null}
       </body>
     </html>
   );

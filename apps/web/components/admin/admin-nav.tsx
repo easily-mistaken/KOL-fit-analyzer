@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BarChart3,
   Coins,
   FileText,
   LayoutDashboard,
@@ -25,6 +26,7 @@ const LINKS = [
   { href: "/admin/leads", label: "Leads", icon: <Mail className="h-4 w-4" /> },
   { href: "/admin/upgrades", label: "Upgrades", icon: <TrendingUp className="h-4 w-4" /> },
   { href: "/admin/video-ideas", label: "Video ideas", icon: <Lightbulb className="h-4 w-4" /> },
+  { href: "/admin/conversions", label: "Conversions", icon: <BarChart3 className="h-4 w-4" /> },
   { href: "/admin/usage", label: "Usage", icon: <Coins className="h-4 w-4" /> },
 ];
 

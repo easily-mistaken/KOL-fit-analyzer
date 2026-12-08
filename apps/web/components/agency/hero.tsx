@@ -75,7 +75,7 @@ export function Hero() {
             </span>
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-secondary-foreground">{POSITIONING.sub}</p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
+          <div className="mt-9 flex flex-wrap items-center gap-3" data-placement="hero">
             <BookCallButton size="lg" />
             <Link
               href="/work"
@@ -84,7 +84,7 @@ export function Hero() {
               See the work
             </Link>
           </div>
-          <p className="mt-4 text-sm text-secondary-foreground">
+          <p className="mt-4 text-sm text-secondary-foreground" data-placement="hero">
             Not ready for a call?{" "}
             <Link
               href="/free-video-idea"

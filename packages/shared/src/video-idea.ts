@@ -84,6 +84,10 @@ export const VideoIdeaInputSchema = z
     productUrl: optionalLink,
     referenceUrl: optionalLink,
     source: z.enum(IDEA_SOURCES).catch("free_idea_page"),
+    // Attribution, captured in the browser on the visit's first page view.
+    referrer: z.string().max(500).optional().nullable().catch(null).transform((v) => v?.trim() || null),
+    landingPath: z.string().max(300).optional().nullable().catch(null).transform((v) => (v?.startsWith("/") ? v : null)),
+    utm: z.string().max(300).optional().nullable().catch(null).transform((v) => v?.trim() || null),
   })
   .transform((d, ctx) => {
     const raw = d.contactValue.trim();

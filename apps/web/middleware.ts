@@ -69,7 +69,9 @@ export const config = {
   matcher: [
     "/creator-fit/:path*",
     "/admin/:path*",
-    "/api/:path*",
+    // Every API route except the anonymous beacon and uptime probe, which
+    // need no session and would otherwise pay a Supabase round trip each.
+    "/api/((?!events|health).*)",
     "/auth/:path*",
     "/privacy",
     "/terms",

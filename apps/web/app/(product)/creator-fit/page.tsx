@@ -12,7 +12,7 @@ import { AnalysisForm } from "@/components/analysis-form";
 function AboutOverlapX() {
   const steps = [
     "Enter two public X handles (your brand's and the creator's), plus any context about your product.",
-    "OverlapX reads their public posts and the accounts that engage with them, then classifies that audience.",
+    "Creator Fit reads their public posts and the accounts that engage with them, then classifies that audience.",
     "You get a fit verdict with a score breakdown and the evidence behind it, so you can judge it yourself.",
   ];
 
@@ -23,11 +23,12 @@ function AboutOverlapX() {
           About OverlapX
         </h2>
         <p className="text-sm leading-relaxed text-secondary-foreground">
-          OverlapX is an audience-analysis tool for brands deciding whether to
-          pay a creator on X (Twitter). Follower counts say nothing about who is
-          listening, so OverlapX looks at the accounts that actually engage with
-          a creator and scores how well that audience matches the people you are
-          trying to reach.
+          OverlapX is a video studio for brands on X, and Creator Fit is its free
+          audience-analysis tool for brands deciding whether to pay a creator on
+          X (Twitter). Follower counts say nothing about who is listening, so
+          Creator Fit looks at the accounts that actually engage with a creator
+          and scores how well that audience matches the people you are trying to
+          reach.
         </p>
       </div>
 
@@ -57,13 +58,22 @@ function AboutOverlapX() {
 const APP_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
+  // `name` stays "OverlapX": it must match the Google OAuth consent screen.
+  // The alternate name and provider say what the tool is versus the company
+  // (2026-12-08: "OverlapX" was being read as a software product).
   name: "OverlapX",
-  alternateName: "OverlapX Audience Intelligence",
+  alternateName: ["Creator Fit by OverlapX", "OverlapX Creator Fit"],
   url: "https://overlapx.com/creator-fit",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   description:
-    "OverlapX is an audience-analysis tool for brands deciding whether to pay a creator on X (Twitter). It reads a creator's public posts and the accounts that engage with them, then scores how well that audience matches the people a brand wants to reach.",
+    "Creator Fit by OverlapX is a free audience-analysis tool for brands deciding whether to pay a creator on X (Twitter). It reads a creator's public posts and the accounts that engage with them, then scores how well that audience matches the people a brand wants to reach. OverlapX itself is a video studio that makes launch videos for crypto, AI and startup brands on X.",
+  provider: {
+    "@type": "ProfessionalService",
+    "@id": "https://overlapx.com/#organization",
+    name: "OverlapX",
+    url: "https://overlapx.com/",
+  },
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   privacyPolicy: "https://overlapx.com/privacy",
   termsOfService: "https://overlapx.com/terms",
@@ -98,10 +108,10 @@ export default function CreatorFitPage() {
               the homepage for both; keep "OverlapX is" leading this line. */}
           <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-secondary-foreground">
             <strong className="font-medium text-foreground">OverlapX</strong> is
-            an audience-analysis tool for brands deciding whether to pay a
-            creator on X. Followers are cheap to buy. Before you pay, find out
-            whether the people who actually engage with them are the people you
-            want to reach.
+            the video studio behind Creator Fit, a free audience-analysis tool
+            for brands deciding whether to pay a creator on X. Followers are
+            cheap to buy. Before you pay, find out whether the people who
+            actually engage with them are the people you want to reach.
           </p>
         </div>
 

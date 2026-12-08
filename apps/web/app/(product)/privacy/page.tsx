@@ -78,6 +78,20 @@ export default function PrivacyPage() {
               server-only key, not your IP address itself.
             </>,
             <>
+              <LegalTerm>Usage counts.</LegalTerm> We count a few actions on
+              the site (for example a click on Book a call, or starting and
+              sending the free video idea form) with the page and the
+              button&apos;s place on it. These counts set no cookie and contain
+              nothing that identifies you.
+            </>,
+            <>
+              <LegalTerm>Where a free video idea request came from.</LegalTerm>{" "}
+              When you send that form, we store with your request the page you
+              first landed on, the website that sent you (its address only) and
+              any campaign tags in the link, so we know which channels bring
+              enquiries.
+            </>,
+            <>
               <LegalTerm>A browser identifier.</LegalTerm> When you run an
               analysis without signing in, we set a random-value cookie so your
               reports come back to your browser and usage limits can be applied.
@@ -166,12 +180,19 @@ export default function PrivacyPage() {
             </>,
             <>
               <LegalTerm>Cloudflare</LegalTerm>: sits in front of the site to
-              serve it quickly and protect it, so it handles every request.
+              serve it quickly and protect it, so it handles every request. We
+              also use Cloudflare Web Analytics, which counts visits without
+              cookies and without identifying you.
             </>,
             <>
               <LegalTerm>Calendly</LegalTerm>: the call booking on our contact
               page is an embedded Calendly scheduler. What you enter there goes
               to Calendly under its own privacy policy.
+            </>,
+            <>
+              <LegalTerm>Resend</LegalTerm>: sends our emails, such as the
+              confirmation after a free video idea request and the copy of that
+              request to us.
             </>,
             <>
               <LegalTerm>Telegram</LegalTerm>: used to alert the operator to
@@ -190,8 +211,8 @@ export default function PrivacyPage() {
         <p>
           We use cookies that are strictly necessary to run the service: a
           session cookie once you sign in, and the anonymous browser identifier
-          described above. We use no advertising cookies and no third-party
-          analytics or tracking cookies. The embedded Calendly scheduler on the
+          described above. We use no advertising cookies and no analytics or
+          tracking cookies (our visit counts are cookie-free). The embedded Calendly scheduler on the
           contact page may set its own cookies when you use it.
         </p>
       </LegalSection>

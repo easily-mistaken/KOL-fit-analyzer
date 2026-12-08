@@ -54,7 +54,10 @@ export function isCompanyEmail(email: string): boolean {
 export const COMPANY_EMAIL_MESSAGE = "Please use your company email. Personal addresses like Gmail or Yahoo aren't accepted.";
 
 /** Where on the site the form was sent from. */
-export const IDEA_SOURCES = ["free_idea_page", "home"] as const;
+export const IDEA_SOURCES = ["free_idea_page", "home", "creator_fit"] as const;
+
+/** What the form and the thank-you card promise (owner can change it here). */
+export const IDEA_REPLY_TIME = "within 24 hours";
 
 export type IdeaBudget = keyof typeof IDEA_BUDGETS;
 export type IdeaStyle = keyof typeof IDEA_STYLES;

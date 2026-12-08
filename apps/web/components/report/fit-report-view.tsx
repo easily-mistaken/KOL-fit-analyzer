@@ -17,6 +17,7 @@ import { ScoreGauge } from "@/components/report/score-gauge";
 import { AudienceDonut } from "@/components/report/audience-donut";
 import { AudienceLensBar } from "@/components/report/audience-lens-bar";
 import { EmailCapture } from "@/components/report/email-capture";
+import { StudioCard } from "@/components/report/studio-card";
 import { MetricGroups, type MetricMap } from "@/components/report/metric-groups";
 import { ShareReport } from "@/components/report/share-report";
 import {
@@ -562,6 +563,8 @@ export function FitReportView({
         orgHandle={meta.orgHandle}
         kolHandle={meta.kolHandle}
       />
+
+      <StudioCard placement="report" />
 
       {/* FOOTER — confidence + timestamp only. Sample sizes and evidence
           notes (providers, models, methodology) stay internal (Unit 33). */}

@@ -311,7 +311,7 @@ export function FinalCta() {
         <p className="relative mx-auto mt-6 max-w-xl text-lg text-secondary-foreground">
           One short call. A video in {TURNAROUND}. Pay only when you love it.
         </p>
-        <div className="relative mt-10 flex flex-wrap justify-center gap-3">
+        <div className="relative mt-10 flex flex-wrap justify-center gap-3" data-placement="final_cta">
           <BookCallButton size="lg" />
           <GhostLink href={CONTACT.x.url} size="lg" external>
             DM on X
@@ -320,7 +320,7 @@ export function FinalCta() {
             Telegram
           </GhostLink>
         </div>
-        <p className="relative mt-6 text-secondary-foreground">
+        <p className="relative mt-6 text-secondary-foreground" data-placement="final_cta">
           Not ready for a call?{" "}
           <Link
             href="/free-video-idea"

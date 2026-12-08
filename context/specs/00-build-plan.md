@@ -549,6 +549,10 @@ Spec: `context/specs/56-guides-and-ai-recommendations.md`. Four buyer-question g
 
 Spec: `context/specs/57-free-video-idea-and-cross-promo.md`. "Get a free video idea" form mirroring launchgallery.video (idea, budget, contact), stored in `VideoIdeaRequest` with a Telegram ping and an admin queue, plus site-wide pushes to Launch Gallery, Creator Fit and the offer.
 
+### Unit 58: Conversion Tracking, Lead Safety and the Creator Fit Hand-off
+
+Spec: `context/specs/58-conversion-and-lead-safety.md`. First-party conversion events and Cloudflare Web Analytics, a mobile booking bar, lead delivery checks with email and a daily unanswered reminder, a studio card inside Creator Fit, two comparison guides, and clearer OverlapX vs Creator Fit naming.
+
 ## Later Phases, Not First Build
 
 Do not build these unless a later spec explicitly adds them:

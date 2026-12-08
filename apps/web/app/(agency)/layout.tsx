@@ -3,6 +3,7 @@ import type { Viewport } from "next";
 
 import { AgencyHeader } from "@/components/agency/agency-header";
 import { AgencyFooter } from "@/components/agency/agency-footer";
+import { MobileCtaBar } from "@/components/agency/mobile-cta-bar";
 
 // Paints the phone browser chrome (status bar, toolbar) in the page's own
 // near-black instead of the default white.
@@ -31,6 +32,7 @@ export default function AgencyLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <AgencyFooter />
+      <MobileCtaBar />
     </div>
   );
 }

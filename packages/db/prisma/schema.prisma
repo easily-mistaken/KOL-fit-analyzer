@@ -429,6 +429,14 @@ model VideoIdeaRequest {
   // Keyed hash of the client IP (lib/client-ip.ts), for the per-IP cap: the
   // owner cookie alone is dropped by any script.
   ipHash         String?
+  // Where the visitor came from (2026-12-08): document.referrer, the first
+  // page they landed on this visit, and any utm_* parameters, so the admin
+  // queue shows which channel produced each lead.
+  referrer       String?
+  landingPath    String?
+  utm            String?
+  // When the operator marked it answered (null = still waiting on a reply).
+  repliedAt      DateTime? @db.Timestamptz
 
   createdAt DateTime  @default(now()) @db.Timestamptz
   // Chat-style read state for the admin nav badge, as on the other queues.
@@ -438,4 +446,28 @@ model VideoIdeaRequest {
   @@index([seenAt])
   @@index([ownerId, createdAt])
   @@index([ipHash, createdAt])
+}
+
+// First-party conversion events (2026-12-08): booking clicks, DM clicks, free
+// idea form starts/submits/errors, Creator Fit hand-off clicks. Page views come
+// from Cloudflare Web Analytics; this only counts the actions that matter.
+// Names and placements are allowlisted in apps/web/lib/track-events.ts; no
+// personal data, no cookies beyond the existing owner id (not stored here).
+model SiteEvent {
+  id        String   @id @default(cuid())
+  name      String
+  placement String?
+  path      String?
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@index([createdAt])
+  @@index([name, createdAt])
+}
+
+// Small persisted markers for background jobs (2026-12-08), e.g. the day the
+// unanswered-lead digest was last sent, so a restart never resends it.
+model AppState {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @db.Timestamptz
 }

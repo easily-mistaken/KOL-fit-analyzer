@@ -12,6 +12,7 @@ import {
 
 import { isAdminConfigured, requireAdmin } from "@/lib/admin/auth";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { IdeaRepliedToggle } from "@/components/admin/idea-replied-toggle";
 import { AdminRow, AdminTable, Dash, EmptyState, NotConfigured, formatDateTime } from "@/components/admin/primitives";
 
 export const runtime = "nodejs";
@@ -22,6 +23,14 @@ const CONTACT_LINK: Record<string, (v: string) => string> = {
   x: (v) => `https://x.com/${v}`,
   telegram: (v) => `https://t.me/${v}`,
 };
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
 
 /** Free video idea requests from the agency site (Unit 57), newest first. */
 export default async function AdminVideoIdeasPage() {
@@ -49,7 +58,8 @@ export default async function AdminVideoIdeasPage() {
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">Free video idea requests</h1>
         <p className="max-w-2xl text-sm text-secondary-foreground">
-          From the form at /free-video-idea. Send each one an idea on the channel they picked.
+          From the form at /free-video-idea. Send each one an idea on the channel they picked, then tick Replied.
+          Anything still waiting after 24 hours is listed in a daily Telegram reminder.
         </p>
       </section>
 
@@ -57,7 +67,7 @@ export default async function AdminVideoIdeasPage() {
         <EmptyState title="No requests yet" hint="They appear here, and on Telegram, as soon as someone sends the form." />
       ) : (
         <AdminTable
-          minWidth={980}
+          minWidth={1180}
           head={
             <>
               <th className="px-4 py-3 font-medium">When</th>
@@ -66,7 +76,8 @@ export default async function AdminVideoIdeasPage() {
               <th className="px-4 py-3 font-medium">Style</th>
               <th className="px-4 py-3 font-medium">Send to</th>
               <th className="px-4 py-3 font-medium">Links</th>
-              <th className="px-4 py-3 font-medium">From</th>
+              <th className="px-4 py-3 font-medium">Came from</th>
+              <th className="px-4 py-3 font-medium">Status</th>
             </>
           }
         >
@@ -104,7 +115,15 @@ export default async function AdminVideoIdeasPage() {
                   {!r.productUrl && !r.referenceUrl ? <Dash /> : null}
                 </div>
               </td>
-              <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{r.source}</td>
+              <td className="max-w-[220px] px-4 py-3 text-xs text-muted-foreground">
+                <div>{r.source}</div>
+                {r.utm ? <div className="truncate">{r.utm}</div> : null}
+                {r.referrer ? <div className="truncate">{hostOf(r.referrer)}</div> : null}
+                {r.landingPath ? <div className="truncate">landed on {r.landingPath}</div> : null}
+              </td>
+              <td className="whitespace-nowrap px-4 py-3">
+                <IdeaRepliedToggle id={r.id} replied={Boolean(r.repliedAt)} />
+              </td>
             </AdminRow>
           ))}
         </AdminTable>
