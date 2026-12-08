@@ -12,7 +12,7 @@
 // the worker is up after that); the month done is stored in AppState, so a
 // restart never repeats it. About 6 calls to a small model a month.
 //
-// Manual run: node apps/worker/dist/ai-visibility-run.js [--send]
+// Manual run, from apps/worker: node dist/ai-visibility-run.js [--send]
 
 import { prisma } from "@kol-fit/db";
 import { sendOperatorEmail } from "./operator-email.js";
@@ -173,7 +173,11 @@ export async function buildAiVisibilityReport(now = new Date(), previousNamed?: 
     lines.push(`   Cites overlapx.com: ${brand.domains.includes("overlapx.com") ? "yes" : "no"}`);
     lines.push(`   Answer: ${brand.text.replace(/\s+/g, " ").slice(0, 700)}`);
   }
-  lines.push("", ...(await siteNumbers(now)));
+  // A database hiccup must not cost the questions already paid for (the
+  // scheduled run retries hourly until the email goes out), so the site
+  // numbers are optional.
+  const site = await siteNumbers(now).catch(() => ["Last 30 days on overlapx.com: unavailable (database read failed)."]);
+  lines.push("", ...site);
 
   return {
     subject: `AI visibility ${month}: OverlapX named in ${named} of ${answered}`,

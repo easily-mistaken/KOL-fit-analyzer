@@ -1,6 +1,7 @@
 // Manual run of the monthly AI-visibility report: prints it, and emails it
 // only with --send. Does not touch the stored month, so the scheduled run
-// still happens.  node apps/worker/dist/ai-visibility-run.js [--send]
+// still happens. Run from apps/worker (env.ts reads ../../.env):
+//   node dist/ai-visibility-run.js [--send]
 import "./env.js";
 
 import { prisma } from "@kol-fit/db";

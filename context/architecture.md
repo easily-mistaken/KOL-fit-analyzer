@@ -471,7 +471,7 @@ denial-of-wallet exposure without new infrastructure (no Redis; matches the
   questions plus one brand question, records whether OverlapX is named and
   which sites are cited, and adds 30-day lead and click counts (leads from AI
   assistants by referrer host or `utm_source`). It sends no visitor data to
-  OpenAI. Manual run: `node apps/worker/dist/ai-visibility-run.js [--send]`.
+  OpenAI. Manual run, from `apps/worker`: `node dist/ai-visibility-run.js [--send]`.
 - **Provider-safety signposting** — the worker logs a one-line startup warning
   when LIVE providers (`TWITTER_PROVIDER=twitterapi` / `LLM_PROVIDER=openai`) are
   active; `.env.example` documents all caps with a public-endpoint warning.
