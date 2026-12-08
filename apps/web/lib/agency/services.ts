@@ -14,7 +14,13 @@ import { PROJECTS, type Project } from "@/lib/agency/work";
 import { FAQS, LAUNCH_GALLERY, TURNAROUND } from "@/lib/agency/content";
 
 export interface Service {
-  slug: "launch-videos" | "crypto-video-production" | "ai-video-production";
+  slug:
+    | "launch-videos"
+    | "crypto-video-production"
+    | "ai-video-production"
+    | "token-launch-video"
+    | "mainnet-launch-video"
+    | "product-hunt-launch-video";
   /** Short label for the footer and cross-links. */
   label: string;
   metaTitle: string;
@@ -250,6 +256,222 @@ export const SERVICES: Service[] = [
       {
         q: "Do you make launch videos for AI products?",
         a: "Yes. Nosana's GPU rental film and Webacy's DD AI launch are two examples: the product's real UI, a clear use case, and a hook in the first second.",
+      },
+      faq("How fast is delivery?"),
+      faq("How much does a video cost?"),
+      faq("Do I pay anything upfront?"),
+    ],
+  },
+  // Launch-moment pages (2026-12-08): buyers search for the moment ("token
+  // launch video", "mainnet launch video", "Product Hunt launch video"), not
+  // just for an agency. Same rules: credited clients only, no prices.
+  {
+    slug: "token-launch-video",
+    label: "Token launch videos",
+    metaTitle: "Token launch and TGE videos for crypto projects · OverlapX",
+    metaDescription: `Token launch and TGE videos for crypto projects on X: the teaser, the launch-day hero video and the explainer, made to work on mute. Delivered in ${TURNAROUND}.`,
+    serviceType: "Token launch video production",
+    eyebrow: "Token launch and TGE",
+    title: "Token launch videos that explain the token, not just hype it.",
+    offersTitle: "Every video a token launch needs.",
+    lead: `A token launch gets one day of attention on X. We make the videos around it: the teaser that builds the waiting list, the launch-day video that explains what the token does, and the cuts that keep the feed moving after. Delivered in ${TURNAROUND}, and you pay only once you love it.`,
+    offers: [
+      {
+        title: "Teasers before the date",
+        body: "A few seconds that hold the reveal back and make the date feel like an event, built to loop.",
+      },
+      {
+        title: "The launch-day video",
+        body: "What the token is for, how the mechanic works and how to take part, told in one idea with your real product on screen.",
+      },
+      {
+        title: "Mechanic and utility explainers",
+        body: "Staking, points, governance or a new market design turned into a minute anyone in the replies can follow.",
+      },
+      {
+        title: "Listing and milestone cuts",
+        body: "Short follow-ups for listings, integrations and community moments, in the launch video's look.",
+      },
+    ],
+    points: [
+      {
+        title: "Utility first",
+        body: "We show what the token does in the product, not a price chart. That is what holds up after the first day.",
+      },
+      {
+        title: "No promises we can't keep",
+        body: "No price talk, no promised returns, reward terms stated exactly as your product states them. Have your legal team check the script; we work around their notes.",
+      },
+      {
+        title: "Made for crypto Twitter",
+        body: "Hook in the first second, readable on mute, in the tone your community already uses, and every ratio for X and Telegram.",
+      },
+      {
+        title: "Ready before the date",
+        body: `Delivered in ${TURNAROUND} from the brief, so book about a week before you want the teaser out.`,
+      },
+    ],
+    projectSlugs: [
+      "r8-pick-a-side",
+      "outcome-sports-markets",
+      "webacy-dd-ai",
+      "nosana-gpu-rental",
+      "superteam-map",
+      "world-teaser",
+    ],
+    faqs: [
+      {
+        q: "What videos does a token launch or TGE need?",
+        a: "Usually three kinds: a short teaser before the date, a launch-day video that explains what the token does and how to take part, and short cuts for listings and milestones after. Each should work on mute in the X feed.",
+      },
+      {
+        q: "Can a token launch video talk about price or returns?",
+        a: "We don't make price or return promises, and we state reward terms exactly as your product does. Many countries regulate how tokens are promoted, so have your legal team check the script before production.",
+      },
+      {
+        q: "How far ahead should we book a token launch video?",
+        a: `About a week before you want the first teaser live. Videos are delivered in ${TURNAROUND} from the brief.`,
+      },
+      faq("Which formats do I get?"),
+      faq("How much does a video cost?"),
+      faq("Do I pay anything upfront?"),
+    ],
+  },
+  {
+    slug: "mainnet-launch-video",
+    label: "Mainnet launch videos",
+    metaTitle: "Mainnet launch videos for protocols on X · OverlapX",
+    metaDescription: `Mainnet launch videos for protocols and chains: the countdown teaser, the go-live video and the explainer, made for X and readable on mute. Delivered in ${TURNAROUND}.`,
+    serviceType: "Mainnet launch video production",
+    eyebrow: "Mainnet launch",
+    title: "Mainnet launch videos that make going live feel like an event.",
+    offersTitle: "From countdown to go-live.",
+    lead: `After months of testnet, mainnet day is your biggest moment on X. We make the countdown, the go-live video and the explainers that tell builders and users what they can now do. Delivered in ${TURNAROUND}, and you pay only once you love it.`,
+    offers: [
+      {
+        title: "Countdown teasers",
+        body: "Short loops for the days before mainnet that build the audience waiting for the go-live post.",
+      },
+      {
+        title: "The go-live video",
+        body: "What is live, why it matters and how to start, in one clear story with your real product and network on screen.",
+      },
+      {
+        title: "Builder and user explainers",
+        body: "Separate cuts for developers and for users, so each audience sees what changes for them.",
+      },
+      {
+        title: "Ecosystem follow-ups",
+        body: "Partner launches, integrations and milestone videos that keep mainnet week on the timeline.",
+      },
+    ],
+    points: [
+      {
+        title: "Show what is now possible",
+        body: "Mainnet news is about what people can do today. We put the first real actions on screen, not abstract network art.",
+      },
+      {
+        title: "Technical, but clear",
+        body: "We start from your docs and one short call, find the idea a newcomer needs, and keep the jargon for the thread.",
+      },
+      {
+        title: "One campaign, every format",
+        body: "Countdown, go-live and follow-ups share one look, cut in 16:9, 1:1, 9:16 and 4:5.",
+      },
+      {
+        title: "Fast enough for your date",
+        body: `Delivered in ${TURNAROUND}, so the go-live video is ready when the network is.`,
+      },
+    ],
+    projectSlugs: [
+      "outcome-sports-markets",
+      "r8-pick-a-side",
+      "webacy-dd-ai",
+      "nosana-gpu-rental",
+      "superteam-map",
+      "build-station-georgia",
+    ],
+    faqs: [
+      {
+        q: "What should a mainnet launch video show?",
+        a: "What is live, why it matters now, and the first thing a user or builder can do, with the real product on screen. Technical detail belongs in the thread and the docs.",
+      },
+      {
+        q: "Can you make separate videos for developers and users?",
+        a: "Yes. A common set is a countdown teaser, one go-live video, and short explainers cut for each audience.",
+      },
+      faq("How fast is delivery?"),
+      faq("Which formats do I get?"),
+      faq("How much does a video cost?"),
+      faq("Do I pay anything upfront?"),
+    ],
+  },
+  {
+    slug: "product-hunt-launch-video",
+    label: "Product Hunt launch videos",
+    metaTitle: "Product Hunt launch videos for startups · OverlapX",
+    metaDescription: `Product Hunt launch videos for startups and AI products: one story for your Product Hunt gallery, X and your site, cut in every format. Delivered in ${TURNAROUND}.`,
+    serviceType: "Product Hunt launch video production",
+    eyebrow: "Product Hunt launch",
+    title: "Product Hunt launch videos that work on launch day and after.",
+    offersTitle: "One launch, every place it runs.",
+    lead: `A Product Hunt launch lasts a single day, and much of the traffic comes from your launch post on X. We make one launch video and cut it for your Product Hunt gallery, your X launch thread and your landing page. Delivered in ${TURNAROUND}, and you pay only once you love it.`,
+    offers: [
+      {
+        title: "The gallery video",
+        body: "A 16:9 product story for your Product Hunt gallery and YouTube: the problem, your product solving it, and why today.",
+      },
+      {
+        title: "The X launch cut",
+        body: "A shorter square or vertical version for the launch thread, with the hook in the first second and captions on.",
+      },
+      {
+        title: "Teasers for launch week",
+        body: "A few seconds to post before the day, so your followers know when to show up.",
+      },
+      {
+        title: "Landing page loop",
+        body: "A silent loop of the product in action for the page everyone clicks through to.",
+      },
+    ],
+    points: [
+      {
+        title: "Your real product",
+        body: "We animate your actual UI and flows, so voters see what they will get instead of a mockup.",
+      },
+      {
+        title: "Works on mute",
+        body: "Kinetic type and captions carry the story, because both the X feed and most first views are silent.",
+      },
+      {
+        title: "Ready before launch day",
+        body: `Delivered in ${TURNAROUND}. Product Hunt takes the video as a YouTube link that is not private, so we deliver in time for you to upload it and test the link before you launch.`,
+      },
+      {
+        title: "Every format from one edit",
+        body: "16:9 for Product Hunt, YouTube and your site; 1:1, 4:5 and 9:16 for X and everywhere else.",
+      },
+    ],
+    projectSlugs: [
+      "avena-esim",
+      "cashxchain-launch",
+      "webacy-dd-ai",
+      "nosana-gpu-rental",
+      "outcome-sports-markets",
+      "r8-pick-a-side",
+    ],
+    faqs: [
+      {
+        q: "How do I add a video to a Product Hunt launch?",
+        a: "Product Hunt takes the video as a YouTube link in your launch gallery. Upload it a few days ahead, make sure it is not private, paste the full link, and check it plays while signed out.",
+      },
+      {
+        q: "Should the Product Hunt video be the same as the X video?",
+        a: "The same story, different cuts. We deliver a 16:9 version for Product Hunt and YouTube and shorter square or vertical cuts for your X launch thread, all from one edit.",
+      },
+      {
+        q: "Where can I find good launch video examples?",
+        a: `${LAUNCH_GALLERY.name} (launchgallery.video) collects startup, AI and crypto launch videos from X and YouTube with the views each one got, updated daily.`,
       },
       faq("How fast is delivery?"),
       faq("How much does a video cost?"),

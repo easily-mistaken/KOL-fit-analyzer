@@ -7,7 +7,7 @@ import { GUIDES, guidesUpdated } from "@/lib/agency/guides";
 
 // When the service pages' copy last changed. Bump it by hand with the copy
 // (same rule as below: never a build-time "now").
-const SERVICES_UPDATED = "2026-11-21";
+const SERVICES_UPDATED = "2026-12-08";
 // When the home page's own copy or sections last changed (bump by hand); its
 // lastmod is the newer of this and the newest case study it lists.
 const HOME_UPDATED = "2026-12-08";

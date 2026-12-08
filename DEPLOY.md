@@ -240,7 +240,8 @@ sudo -u overlapx pnpm -r build && sudo systemctl restart overlapx && sudo bash s
 **Always purge after a restart.** Cloudflare caches the agency pages' HTML for a
 day (a Cache Rule on the zone: `/`, `/work`, `/work/*`, `/about`, `/pricing`,
 `/contact`, `/deck`, `/launch-videos`, `/crypto-video-production`,
-`/ai-video-production`, `/guides`, `/guides/*`, `/free-video-idea`; add every
+`/ai-video-production`, `/token-launch-video`, `/mainnet-launch-video`,
+`/product-hunt-launch-video`, `/guides`, `/guides/*`, `/free-video-idea`; add every
 new public page to it, or it is served uncached at ~0.5 s TTFB; clean URLs only, never requests carrying the `RSC` or
 `Next-Router-Prefetch` header). A rebuild deletes the old `/_next/static`
 chunks, so cached HTML from before the deploy would point at missing files.
