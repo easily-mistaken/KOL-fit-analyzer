@@ -10,6 +10,7 @@ import { processAnalysisRun } from "./handlers/analysis-run.js";
 import { startStaleJobSweep } from "./stale-jobs.js";
 import { startCacheCleanup } from "./cache-cleanup.js";
 import { startLeadDigest } from "./lead-digest.js";
+import { startAiVisibilityReport } from "./ai-visibility.js";
 
 async function main(): Promise<void> {
   console.log(`${APP_NAME} worker booted`);
@@ -66,6 +67,7 @@ async function main(): Promise<void> {
   startStaleJobSweep();
   startCacheCleanup();
   startLeadDigest();
+  startAiVisibilityReport();
 }
 
 // Queue liveness watchdog (2026-09-12 incident). pg-boss reports connection

@@ -4,6 +4,7 @@
 // marked Replied in /admin/video-ideas. Nothing is sent when nothing waits.
 
 import { prisma } from "@kol-fit/db";
+import { sendOperatorEmail } from "./operator-email.js";
 
 const CHECK_EVERY_MS = 10 * 60_000;
 const SENT_KEY = "lead_digest_last_sent_day";
@@ -25,25 +26,6 @@ async function sendTelegram(text: string): Promise<boolean> {
     return res.ok;
   } catch {
     return false; // never log the error: the URL carries the bot token
-  }
-}
-
-/** Email copy of the digest (Resend), so a dead Telegram bot cannot hide it. */
-async function sendEmail(subject: string, text: string): Promise<boolean> {
-  const key = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM?.trim();
-  if (!key || !from) return false;
-  const to = process.env.OPERATOR_EMAIL?.trim() || "tanmay@overlapx.com";
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], subject, text }),
-      signal: AbortSignal.timeout(10000),
-    });
-    return res.ok;
-  } catch {
-    return false;
   }
 }
 
@@ -85,7 +67,7 @@ export function startLeadDigest(): void {
       if (last?.value === day) return;
       const text = await buildLeadDigest(now);
       // Sent if either channel accepted it (both are tried).
-      const delivered = text === null ? true : (await Promise.all([sendTelegram(text), sendEmail("Free video idea requests waiting for a reply", text)])).some(Boolean);
+      const delivered = text === null ? true : (await Promise.all([sendTelegram(text), sendOperatorEmail("Free video idea requests waiting for a reply", text)])).some(Boolean);
       if (delivered) {
         await prisma.appState.upsert({
           where: { key: SENT_KEY },

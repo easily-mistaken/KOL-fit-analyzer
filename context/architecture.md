@@ -462,6 +462,16 @@ denial-of-wallet exposure without new infrastructure (no Redis; matches the
   rate checks and create run in one transaction behind
   `pg_advisory_xact_lock` on the owner and IP hash, so parallel submissions
   cannot slip past the caps; manual retries are capped at 4 total attempts.
+- **Operator reports (2026-12-08)** run in the worker on timers, each
+  persisted in `AppState` so a restart never repeats one, and emailed through
+  `apps/worker/src/operator-email.ts` (Resend): the daily unanswered-lead
+  digest (`lead-digest.ts`, 04:00 UTC) and the monthly AI-visibility report
+  (`ai-visibility.ts`, from 05:00 UTC on the 1st, key `ai_visibility_last`).
+  The latter asks OpenAI's Responses API with `web_search` five fixed buyer
+  questions plus one brand question, records whether OverlapX is named and
+  which sites are cited, and adds 30-day lead and click counts (leads from AI
+  assistants by referrer host or `utm_source`). It sends no visitor data to
+  OpenAI. Manual run: `node apps/worker/dist/ai-visibility-run.js [--send]`.
 - **Provider-safety signposting** — the worker logs a one-line startup warning
   when LIVE providers (`TWITTER_PROVIDER=twitterapi` / `LLM_PROVIDER=openai`) are
   active; `.env.example` documents all caps with a public-endpoint warning.
