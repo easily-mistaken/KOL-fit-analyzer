@@ -80,6 +80,11 @@ const nextConfig = {
   // repo root (/srv/overlapx). It then settles on apps/web, cannot see the
   // hoisted node_modules, and fails with "Could not find the Next.js package".
   turbopack: { root: repoRoot },
+  // Deploys build into a side directory (NEXT_DIST_DIR=.next-new, see
+  // scripts/deploy.sh) and swap it in only once it succeeded, so the live
+  // server never runs on a half-written build. The running server always uses
+  // ".next".
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   outputFileTracingRoot: repoRoot,
   // Ship the (small, ~16 KB compressed) stylesheet inside the HTML instead of
   // as a separate request. On a phone that request blocked the first paint by

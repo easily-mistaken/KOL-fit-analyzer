@@ -218,6 +218,19 @@ sudo ufw enable
 ### Redeploying
 
 ```bash
+sudo bash /srv/overlapx/scripts/deploy.sh
+```
+
+Since 2026-12-08 this one script pulls, installs, builds into
+`apps/web/.next-new` while the live site keeps serving, carries the previous
+build's `/_next/static` files (up to 14 days old) into the new build so tabs
+opened before the deploy keep working, swaps the directories, restarts,
+purges Cloudflare and waits for `/api/health`, rolling the web build back if
+it never comes up. A failed build changes nothing live. After a schema change,
+run `prisma db push` and `node scripts/enable-rls.mjs` (packages/db) before
+it. The manual chain below is what it replaces; keep it only as a fallback:
+
+```bash
 cd /srv/overlapx
 sudo -u overlapx git pull
 sudo -u overlapx pnpm install --frozen-lockfile
