@@ -13,6 +13,7 @@ export const TRACK_EVENTS = [
   "idea_form_submit",
   "idea_form_error",
   "creator_fit_studio_click", // Creator Fit's studio card
+  "x_follow_click", // the form's "Follow @tanmayJain5114" button
 ] as const;
 
 export type TrackEvent = (typeof TRACK_EVENTS)[number];

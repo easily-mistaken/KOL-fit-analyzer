@@ -437,6 +437,9 @@ model VideoIdeaRequest {
   utm            String?
   // When the operator marked it answered (null = still waiting on a reply).
   repliedAt      DateTime? @db.Timestamptz
+  // X requests only: whether the handle followed the founder's account when
+  // sent (required, checked via TwitterAPI.io). Null = could not be checked.
+  xFollows       Boolean?
 
   createdAt DateTime  @default(now()) @db.Timestamptz
   // Chat-style read state for the admin nav badge, as on the other queues.

@@ -99,6 +99,9 @@ export default async function AdminVideoIdeasPage() {
                 >
                   {ideaContactLabel(r.contactChannel as IdeaContactChannel, r.contactValue)}
                 </a>
+                {r.contactChannel === "x" ? (
+                  <div className="text-xs text-muted-foreground">{r.xFollows ? "follows you" : "follow not verified"}</div>
+                ) : null}
               </td>
               <td className="px-4 py-3">
                 <div className="flex flex-col gap-1">

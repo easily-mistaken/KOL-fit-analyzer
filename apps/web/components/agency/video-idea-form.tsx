@@ -181,7 +181,10 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
         track("idea_form_submit", origin);
         setState({ kind: "done", contact: json.data.contact || "you", channel });
       } else {
-        track("idea_form_error", res.status === 429 ? "rate_limited" : "server_validation");
+        track(
+          "idea_form_error",
+          res.status === 429 ? "rate_limited" : res.status === 409 ? "not_following" : "server_validation"
+        );
         setState({ kind: "error", message: json?.error?.message ?? "Could not send that. Please try again." });
       }
     } catch {
@@ -204,18 +207,8 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
           <>
             <p className="mt-2 leading-relaxed text-secondary-foreground">
               Tanmay will DM your free video idea to <span className="font-medium text-foreground">{state.contact}</span>{" "}
-              from <span className="font-medium text-foreground">@{IDEA_X_SENDER.handle}</span>. If your DMs are closed,
-              follow him or message him first so it can reach you.
+              from <span className="font-medium text-foreground">@{IDEA_X_SENDER.handle}</span>.
             </p>
-            <a
-              href={IDEA_X_SENDER.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-strong px-5 text-sm font-medium text-foreground transition-colors hover:bg-elevated"
-            >
-              <XLogo className="h-3.5 w-3.5" /> Open @{IDEA_X_SENDER.handle}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
           </>
         ) : (
           <p className="mt-2 leading-relaxed text-secondary-foreground">
@@ -342,18 +335,7 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
             contactError ? null : channel === "email" ? (
               "Use your company email. Personal addresses like Gmail or Yahoo aren't accepted."
             ) : (
-              <>
-                Tanmay will DM you from{" "}
-                <a
-                  href={IDEA_X_SENDER.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-foreground underline decoration-accent-primary underline-offset-4"
-                >
-                  @{IDEA_X_SENDER.handle}
-                </a>
-                . Keep your DMs open, or follow him first.
-              </>
+              "Enter the X handle you followed with. We check it before sending."
             )
           }
         >
@@ -377,6 +359,25 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
               </button>
             ))}
           </div>
+          {channel === "x" ? (
+            <div className="rounded-xl border border-strong bg-base p-4">
+              <p className="text-sm font-medium text-foreground">First, follow @{IDEA_X_SENDER.handle} on X</p>
+              <p className="mt-1 text-sm leading-relaxed text-secondary-foreground">
+                Your idea arrives as a DM from Tanmay, the founder, and is sent to followers only.
+              </p>
+              <a
+                href={`https://x.com/intent/follow?screen_name=${IDEA_X_SENDER.handle}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track="x_follow_click"
+                data-placement="idea_form"
+                className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-[var(--bg-base)] transition-opacity hover:opacity-90"
+              >
+                <XLogo className="h-3.5 w-3.5" /> Follow @{IDEA_X_SENDER.handle}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+          ) : null}
           <div className="relative">
             {channel === "x" ? (
               <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden>

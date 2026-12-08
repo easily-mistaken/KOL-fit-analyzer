@@ -4,6 +4,7 @@ import {
   IDEA_BUDGETS,
   IDEA_REPLY_TIME,
   IDEA_STYLES,
+  IDEA_X_SENDER,
   VideoIdeaInputSchema,
   err,
   ideaContactLabel,
@@ -13,6 +14,7 @@ import {
 import { prisma } from "@kol-fit/db";
 
 import { getClientIpHash } from "@/lib/client-ip";
+import { checkFollowsFounder } from "@/lib/x-follow";
 import { CONTACT } from "@/lib/agency/content";
 import { emailEnabled, sendEmail } from "@/lib/email";
 import { buildVideoIdeaNotification, notifyOperator } from "@/lib/notify";
@@ -83,6 +85,27 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
+    // X requests: the visitor must follow the founder's account (owner's rule;
+    // it is also what lets the DM reach them). A provider outage never loses
+    // the lead: it is accepted and marked unverified.
+    let xFollows: boolean | null = null;
+    if (input.contactChannel === "x") {
+      const follow = await checkFollowsFounder(input.contactValue);
+      if (follow === "not_found") {
+        return json(err("validation_error", `We couldn't find @${input.contactValue} on X. Check the spelling.`), 400);
+      }
+      if (follow === "not_following") {
+        return json(
+          err(
+            "validation_error",
+            `Please follow @${IDEA_X_SENDER.handle} on X first, then send again. That's how Tanmay's DM with your idea can reach you.`
+          ),
+          409
+        );
+      }
+      xFollows = follow === "follows" ? true : null;
+    }
+
     const row = await prisma.videoIdeaRequest.create({
       data: {
         ownerId,
@@ -98,6 +121,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         referrer: input.referrer,
         landingPath: input.landingPath,
         utm: input.utm,
+        xFollows,
       },
       select: { id: true },
     });
@@ -107,7 +131,10 @@ export async function POST(request: Request): Promise<NextResponse> {
       brief: input.brief,
       budget: IDEA_BUDGETS[input.budget],
       style: input.style ? IDEA_STYLES[input.style] : null,
-      contact,
+      contact:
+        input.contactChannel === "x"
+          ? `${contact} (${xFollows ? "follows you" : "follow not verified"})`
+          : contact,
       productUrl: input.productUrl,
       referenceUrl: input.referenceUrl,
       source: [input.source, input.utm, input.referrer].filter(Boolean).join(" | "),

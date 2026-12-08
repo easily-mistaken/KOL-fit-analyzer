@@ -17,3 +17,7 @@ The budget picker shows the visitor's budget ranges (owner's request, mirroring 
 ## Change, 2026-12-08 (user)
 
 Telegram removed as a contact option. A visitor picks **work email** (company domains only: Gmail, Yahoo, Outlook, iCloud, Proton and other personal or throwaway mailboxes are rejected, client and server side, `isCompanyEmail` in `video-idea-options.ts`) or **X DM**, in which case the idea is DMed from the founder's own account @tanmayJain5114 (`IDEA_X_SENDER`). The form was redesigned: numbered steps, a textarea with a counter, filled pills with a check, an Email / X DM segmented control, trust row; the pitch gained a three-step "how it works" and a proof line naming only credited clients.
+
+## Change, 2026-12-08 (user): follow to get it on X; no Telegram
+
+Getting the idea by X DM now requires following @tanmayJain5114. The form shows a "Follow @tanmayJain5114" step when X is chosen, and `/api/video-ideas` checks it with TwitterAPI.io (`lib/x-follow.ts`, `check_follow_relationship`): not following is refused (409, "follow first, then send again"), an unknown handle is refused (400), and a provider outage accepts the request with `xFollows = null` ("follow not verified" in admin) so no lead is lost. Email stays business-only. Telegram is no longer used for lead alerts (owner's call): the bot token is blanked on the VPS and every alert (leads, health, backups, daily digest) goes by email via Resend.

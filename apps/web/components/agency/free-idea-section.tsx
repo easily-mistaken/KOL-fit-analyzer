@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
-import { IDEA_REPLY_TIME, type IdeaSource } from "@kol-fit/shared/video-idea-options";
+import { IDEA_REPLY_TIME, IDEA_X_SENDER, type IdeaSource } from "@kol-fit/shared/video-idea-options";
 import { Eyebrow, Section } from "@/components/agency/section";
 import { VideoIdeaForm } from "@/components/agency/video-idea-form";
 import { LAUNCH_GALLERY } from "@/lib/agency/content";
@@ -13,7 +13,10 @@ import { PROJECTS } from "@/lib/agency/work";
 const HOW = [
   { title: "Tell us what you're launching", body: "One line, your budget and where to reach you. About a minute." },
   { title: "We shape an idea for X", body: "A video idea built for your launch and for how the X timeline is watched." },
-  { title: "You get it by email or DM", body: `To your work email, or as an X DM from Tanmay, the founder, ${IDEA_REPLY_TIME}.` },
+  {
+    title: "You get it by email or DM",
+    body: `To your work email, or as an X DM from Tanmay, the founder, if you follow @${IDEA_X_SENDER.handle}. Sent ${IDEA_REPLY_TIME}.`,
+  },
 ] as const;
 
 // Credited clients only (work.ts), so the proof line never names a brand the

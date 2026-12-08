@@ -69,7 +69,10 @@ export default function PrivacyPage() {
               <LegalTerm>Free video idea requests.</LegalTerm> If you ask for a
               free video idea, we store what you enter: what you are launching,
               a budget range, an optional style and links, and either your work
-              email or your X handle, so we can send the idea to you.
+              email or your X handle, so we can send the idea to you. If you
+              choose X, we check through TwitterAPI.io (public data) that your
+              handle follows @tanmayJain5114, since the idea is sent as a direct
+              message to followers.
             </>,
             <>
               <LegalTerm>A keyed hash of your IP address.</LegalTerm> Stored
