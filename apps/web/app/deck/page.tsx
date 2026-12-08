@@ -340,7 +340,7 @@ function ProcessSlide() {
     <Pad>
       <Kicker>How it works</Kicker>
       <Title>
-        From call to final cut in <span className="whitespace-nowrap">{TURNAROUND}</span>.
+        From brief to final cut in <span className="whitespace-nowrap">{TURNAROUND}</span>.
       </Title>
       <div className="my-auto grid grid-cols-5 gap-[1cqw]">
         {PROCESS.map((s, i) => (

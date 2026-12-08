@@ -163,7 +163,7 @@ export const GUIDES: Guide[] = [
         heading: "Before launch: the teaser",
         paragraphs: [
           "A teaser builds an audience that is already waiting when the launch post goes up. It is short, often under 15 seconds, and it holds something back: a date, a question, a glimpse of the brand world, never the full reveal.",
-          "It works best as a loop that rewards a second watch, posted a few days ahead and pinned until launch day. Our [Superteam teaser](/work/superteam-map) is nine seconds of rapid cuts ending on a question mark, and the [World teaser](/work/world-teaser) travels through AI scenes to land on a date.",
+          "It works best as a loop that rewards a second watch, posted a few days ahead and pinned until launch day. Our [nine-second teaser](/work/superteam-map) is rapid cuts ending on a question mark, and our [09.09.26 teaser](/work/world-teaser) travels through AI scenes to land on a date.",
         ],
       },
       {
@@ -204,7 +204,7 @@ export const GUIDES: Guide[] = [
         heading: "Plan the formats and the timing together",
         paragraphs: [
           "Get every ratio you will post (16:9, square, vertical) delivered at the same time, so the launch week of posts is ready before launch day.",
-          `Work back from the date. With OverlapX most videos ship in ${TURNAROUND} from the brief, so book the call about a week before you want the teaser out.`,
+          `Work back from the date. With OverlapX every video is delivered in ${TURNAROUND} from the brief, so book the call about a week before you want the teaser out.`,
         ],
       },
     ],
@@ -239,7 +239,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Where AI video shines",
         paragraphs: [
-          "AI generation makes scenes that would need a location, a cast and a crew. Our [Build Station Georgia film](/work/build-station-georgia) reimagines old Tbilisi as a city of makers; [Nosana's](/work/nosana-gpu-rental) opens on a late-night training run every developer knows. It turns an abstract product idea into a picture people feel before they read a word.",
+          "AI generation makes scenes that would need a location, a cast and a crew. Our [film for a builder event](/work/build-station-georgia) reimagines old Tbilisi as a city of makers; [Nosana's](/work/nosana-gpu-rental) opens on a late-night training run every developer knows. It turns an abstract product idea into a picture people feel before they read a word.",
         ],
         list: [
           "Brand films and teasers built around a world or a mood",
@@ -347,7 +347,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Where OverlapX fits",
         paragraphs: [
-          `OverlapX is a launch video studio for crypto, AI and startup brands on X. We write the concept and script, make motion graphics, AI films and hype edits, deliver every ratio, and ship most videos in ${TURNAROUND}. There is nothing to pay upfront: you pay once you love the video, and we refine it until you do.`,
+          `OverlapX is a launch video studio for crypto, AI and startup brands on X. We write the concept and script, make motion graphics, AI films and hype edits, deliver every ratio, and deliver in ${TURNAROUND}. There is nothing to pay upfront: you pay once you love the video, and we refine it until you do.`,
           "If your video depends on a live-action shoot with a crew, cast and location, a production house built for shoots is the better choice. Our work is motion graphics, AI films and edits.",
         ],
       },
@@ -438,7 +438,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "How it works with OverlapX",
         paragraphs: [
-          `You can skip the written brief: one short call covers it. You get a clear quote before any work starts, most videos ship in ${TURNAROUND}, and you pay only once you love the video.`,
+          `You can skip the written brief: one short call covers it. You get a clear quote before any work starts, your video is delivered in ${TURNAROUND}, and you pay only once you love the video.`,
         ],
       },
     ],
@@ -454,7 +454,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "How far ahead should I brief a launch video?",
-        a: `At least a week before you want it live. OverlapX ships most videos in ${TURNAROUND} from the brief.`,
+        a: `At least a week before you want it live. OverlapX delivers in ${TURNAROUND} from the brief.`,
       },
     ],
     service: "launch-videos",

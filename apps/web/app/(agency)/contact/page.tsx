@@ -25,7 +25,7 @@ export default function ContactPage() {
         as="h1"
         eyebrow="Contact"
         title="Let's make your next video."
-        lead={`Book a quick call and tell us what you're launching. Your video ships in ${TURNAROUND}, and you pay only when you love it.`}
+        lead={`Book a quick call and tell us what you're launching. Your video is delivered in ${TURNAROUND}, and you pay only when you love it.`}
       />
       <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
         <Reveal className="min-w-0 overflow-hidden rounded-3xl border border-default bg-surface">

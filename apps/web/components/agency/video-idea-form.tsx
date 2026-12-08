@@ -204,7 +204,7 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
               className="flex min-h-14 items-center justify-between gap-4 rounded-2xl border border-default px-5 py-3 text-foreground transition-colors hover:bg-elevated"
             >
               <span>
-                <span className="block font-medium">Find inspiration on {LAUNCH_GALLERY.name}</span>
+                <span className="block font-medium">Check out trending launch videos</span>
                 <span className="block text-sm text-secondary-foreground">Launch videos that performed, with their views</span>
               </span>
               <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />

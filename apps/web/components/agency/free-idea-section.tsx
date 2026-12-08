@@ -74,7 +74,7 @@ export function FreeIdeaSection({
               >
                 <span>
                   <span className="block font-medium">Want references first?</span>
-                  <span className="block text-sm text-secondary-foreground">Find inspiration on {LAUNCH_GALLERY.name}</span>
+                  <span className="block text-sm text-secondary-foreground">Check out trending launch videos on {LAUNCH_GALLERY.name}</span>
                 </span>
                 <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="sr-only"> (opens in a new tab)</span>

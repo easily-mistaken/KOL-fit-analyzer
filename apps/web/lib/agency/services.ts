@@ -101,7 +101,7 @@ export const SERVICES: Service[] = [
       },
       {
         q: "How fast can you deliver a launch video?",
-        a: `Most videos ship in ${TURNAROUND} from the moment we have your brief, so book the call about a week before your launch date.`,
+        a: `Videos are delivered in ${TURNAROUND} from the moment we have your brief, so book the call about a week before your launch date.`,
       },
       {
         q: "Do you need access to our product?",
@@ -158,7 +158,7 @@ export const SERVICES: Service[] = [
       },
       {
         title: "Fast when the market is",
-        body: `Most videos ship in ${TURNAROUND}, so the video is ready when the announcement is.`,
+        body: `Delivered in ${TURNAROUND}, so the video is ready when the announcement is.`,
       },
     ],
     projectSlugs: [

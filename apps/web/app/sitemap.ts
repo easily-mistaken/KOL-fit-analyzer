@@ -50,6 +50,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/guides`, lastModified: guidesUpdated(), priority: 0.7 },
     ...GUIDES.map((g) => ({ url: absoluteUrl(`/guides/${g.slug}`), lastModified: g.updated, priority: 0.7 })),
     { url: `${SITE_URL}/free-video-idea`, priority: 0.8 },
+    // The brochure PDF is meant to be found in search (user, 2026-12-08).
+    { url: `${SITE_URL}/overlapx-deck.pdf`, priority: 0.5 },
     { url: `${SITE_URL}/pricing`, priority: 0.8 },
     { url: `${SITE_URL}/about`, priority: 0.6 },
     { url: `${SITE_URL}/contact`, priority: 0.7 },

@@ -111,7 +111,7 @@ export const FAQS = [
   },
   {
     q: "How fast is delivery?",
-    a: `Most videos ship in ${TURNAROUND} from the moment we have your brief.`,
+    a: `Every video is delivered in ${TURNAROUND} from the moment we have your brief.`,
   },
   {
     q: "Which formats do I get?",

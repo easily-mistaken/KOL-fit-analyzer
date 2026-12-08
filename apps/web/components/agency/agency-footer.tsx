@@ -26,7 +26,7 @@ const COLUMNS = [
       { href: "/guides", label: "Guides" },
       { href: "/creator-fit", label: "Creator Fit" },
       // Followed link that keeps the Referer: see LAUNCH_GALLERY.
-      { href: LAUNCH_GALLERY.url, label: "Launch videos gallery", external: true, referrer: true },
+      { href: LAUNCH_GALLERY.url, label: "Trending launch videos", external: true, referrer: true },
     ],
   },
   {

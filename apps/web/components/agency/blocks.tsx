@@ -143,7 +143,7 @@ export function ProcessSteps() {
         eyebrow="Process"
         title={
           <>
-            From call to final cut in <span className="whitespace-nowrap">{TURNAROUND}</span>.
+            From brief to final cut in <span className="whitespace-nowrap">{TURNAROUND}</span>.
           </>
         }
         lead="No retainers to sign and no deposit to wire. You see the idea early, we refine until it's perfect, and you pay at the end."
@@ -238,7 +238,7 @@ export function LaunchGalleryPromo() {
         <div className="max-w-2xl">
           <Eyebrow>Need inspiration?</Eyebrow>
           <h2 className="mt-3 text-[clamp(24px,3vw,36px)] font-semibold leading-[1.05] tracking-[-0.03em] text-balance text-foreground">
-            Find inspiration in launch videos that performed.
+            Check out trending launch videos.
           </h2>
           <p className="mt-3 leading-relaxed text-pretty text-secondary-foreground">
             <a
@@ -261,7 +261,7 @@ export function LaunchGalleryPromo() {
           rel="noopener"
           className="inline-flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-strong px-6 text-sm font-medium text-foreground transition-colors hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-base md:self-center"
         >
-          Find inspiration
+          See trending launch videos
           <span className="sr-only"> on {LAUNCH_GALLERY.name} (opens in a new tab)</span>
           <ArrowUpRight className="h-4 w-4" aria-hidden />
         </a>
@@ -347,8 +347,8 @@ const RESOURCES = {
     href: LAUNCH_GALLERY.url,
     external: true,
     eyebrow: "Inspiration",
-    title: `Find inspiration on ${LAUNCH_GALLERY.name}`,
-    body: "Hand-picked startup, AI and crypto launch videos from X and YouTube, with the views each one got, updated daily.",
+    title: "Check out trending launch videos",
+    body: `${LAUNCH_GALLERY.name} collects startup, AI and crypto launch videos from X and YouTube, with the views each one got, updated daily.`,
     cta: "Browse launch videos",
   },
   creatorFit: {
