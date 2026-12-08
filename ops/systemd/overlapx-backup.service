@@ -1,0 +1,8 @@
+[Unit]
+Description=OverlapX nightly backup to Cloudflare R2 (database + portfolio videos)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/srv/overlapx/scripts/backup.sh

@@ -11,6 +11,7 @@ box only (keep a copy of the last two in a password manager).
 | `nginx/cloudflare-realip.conf` | `/etc/nginx/conf.d/cloudflare-realip.conf` |
 | `systemd/overlapx.service` | `/etc/systemd/system/overlapx.service` |
 | `systemd/overlapx-health.service`, `.timer` | `/etc/systemd/system/` (runs `scripts/healthcheck.sh` every 5 min) |
+| `systemd/overlapx-backup.service`, `.timer` | `/etc/systemd/system/` (runs `scripts/backup.sh` nightly at 03:30 UTC) |
 | `journald/overlapx-size.conf` | `/etc/systemd/journald.conf.d/overlapx-size.conf` |
 
 If you change one on the server, copy it back here in the same commit.
@@ -29,3 +30,24 @@ If you change one on the server, copy it back here in the same commit.
 
 - `https://overlapx.com/api/health` answers 200 when the app and the database are up, 503 otherwise. Point an external monitor (UptimeRobot) at it: that is the only thing that notices the whole VPS being down.
 - `overlapx-health.timer` checks the same route from the box every 5 minutes and DMs the operator bot on Telegram when it goes down and when it recovers.
+
+## Backups (Cloudflare R2)
+
+`overlapx-backup.timer` runs `scripts/backup.sh` every night at 03:30 UTC:
+
+- `db/overlapx-<date>.dump`: `pg_dump` (17, custom format) of the `public` schema, without the rebuildable `ProviderCache` rows; checked with `pg_restore --list` before upload; kept 30 days.
+- `work-media/`: a mirror of the gitignored portfolio videos.
+
+It needs `postgresql-client-17` (PGDG apt repo) and `rclone`, and `/root/.r2-overlapx.env` (mode 600) with `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, `R2_BUCKET`. That key is a Cloudflare R2 account token named `overlapx-vps-backups`: Object Read & Write on the `overlapx-backups` bucket only, usable only from the VPS IP. A failed run DMs the operator on Telegram. The Supabase project is on the free plan, which keeps no restorable backups of its own, so these are the only copies.
+
+### Restoring from a backup
+
+```bash
+# on any machine with rclone and pg_restore 17, using the same R2 key
+rclone copyto r2:overlapx-backups/db/overlapx-YYYY-MM-DD.dump ./restore.dump
+pg_restore --clean --if-exists --no-owner --no-privileges --schema=public \
+  --dbname="$DIRECT_URL" ./restore.dump      # into an EMPTY or disposable DB first
+rclone sync r2:overlapx-backups/work-media /srv/overlapx/apps/web/public/work-media
+```
+
+Restore into a scratch database and check it before ever pointing it at production. Sign-in identities live in Supabase's `auth` schema (not in the dump): users simply sign in with Google again and their `User` row reconnects by id.
