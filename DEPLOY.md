@@ -197,7 +197,8 @@ Since 2026-10-07 the domain sits behind Cloudflare (free plan; nameservers
 moved from Hostinger). Site records are Proxied, mail records are DNS only,
 and the SSL mode must stay **Full (strict)**: "Flexible" loops against the
 HTTP to HTTPS redirect above. Cloudflare caches the static files and media by
-their `Cache-Control`; HTML is not cached. Let's Encrypt renewal still works
+their `Cache-Control`, and a Cache Rule also caches the agency pages' HTML for
+a day (see "Redeploying" for the list and the purge). Let's Encrypt renewal still works
 through the proxy (`certbot renew --dry-run` verified).
 
 Apply changes with `nginx -t && systemctl reload nginx` — `-t` validates the
@@ -241,7 +242,7 @@ restarting onto it takes the site down (2026-10-26: about 6 minutes of 502s).
 If the build fails, roll back with `git checkout <last good sha>`, reinstall,
 rebuild, and restart only once that build succeeds.
 
-Five things that have each cost a debugging session:
+Seven things that have each cost a debugging session:
 
 - **`git` as root in a repo owned by `overlapx` fails** with `detected dubious
   ownership` — and only that step fails, so the build and restart still run and
@@ -352,12 +353,8 @@ filenames and set `NEXT_PUBLIC_WORK_MEDIA_BASE` to its URL, then rebuild.
    no policies blocks those roles; the app is unaffected because Prisma
    connects as the table owner (`postgres`, BYPASSRLS) and no code reads
    tables through supabase-js.
-4. **Fresh production data:** the production database is the existing Supabase
-   project, which still holds dev/test rows. Purge them before going live —
-   otherwise `/admin/leads` shows fake leads and the daily cost/abuse counters
-   (`MAX_ANALYSES_PER_DAY`, `MAX_DAILY_SPEND_USD`) start partly consumed.
-   Cached provider data is safe to leave: cache keys are namespaced by provider
-   kind (`tw:v2:<kind>:`), so live runs can never be served mock fixtures.
+4. **Fresh production data:** done at go-live (2026-07); the database now holds
+   real users, analyses and leads. Never purge it.
 
 ## Local development
 

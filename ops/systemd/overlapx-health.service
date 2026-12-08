@@ -1,0 +1,6 @@
+[Unit]
+Description=OverlapX health check (Telegram alert on state change)
+
+[Service]
+Type=oneshot
+ExecStart=/srv/overlapx/scripts/healthcheck.sh

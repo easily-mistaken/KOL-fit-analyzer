@@ -65,7 +65,8 @@ export const metadata = {
     siteName: "OverlapX",
     title: "OverlapX",
     description: DESCRIPTION,
-    url: "/",
+    // No og:url here: pages that build their own metadata set it (seo.ts);
+    // the rest (legal pages, /deck) would otherwise all claim the home URL.
   },
   // Share images come from app/opengraph-image.tsx (agency card); the
   // Creator Fit layout overrides them with the tool's own square image.

@@ -12,6 +12,8 @@ import { prisma } from "@kol-fit/db";
 import { getCurrentUser } from "@/lib/auth";
 import { buildLeadNotification, notifyOperator } from "@/lib/notify";
 import { ensureOwnerId, ownedAnalysisId } from "@/lib/owner";
+import { getClientIpHash } from "@/lib/client-ip";
+import { allowIp } from "@/lib/ip-throttle";
 
 // Lightweight email capture (Unit 44). Public and deliberately low-friction:
 // one field, no account, at the moment a reader has just been handed value.
@@ -62,13 +64,25 @@ export async function POST(request: Request): Promise<NextResponse> {
     });
     const existing = await prisma.lead.findUnique({
       where: { email },
-      select: { id: true, updatedAt: true },
+      select: { id: true, updatedAt: true, ownerId: true },
     });
-    if (!existing && recent >= dailyCap()) {
-      return json(
-        err("rate_limited", "That's enough emails from this browser for today."),
-        429
-      );
+    if (!existing) {
+      // New rows only: per-browser, per-IP and site-wide brakes. A script
+      // that drops the owner cookie would otherwise plant unlimited
+      // third-party emails in the outreach list, one Telegram ping each.
+      const ipHash = await getClientIpHash();
+      const lastHour = await prisma.lead.count({ where: { createdAt: { gte: new Date(Date.now() - 3600_000) } } });
+      if (recent >= dailyCap() || !allowIp("leads", ipHash, dailyCap(), 24 * 3600_000) || lastHour >= 60) {
+        return json(
+          err("rate_limited", "That's enough emails from this browser for today."),
+          429
+        );
+      }
+    } else if (existing.ownerId !== ownerId && !user) {
+      // Someone who merely knows this address may not rewrite its note or
+      // handles, or re-flag it unseen. Same response, so the endpoint does not
+      // reveal which emails are on the list.
+      return json(ok({ captured: true }), 201);
     }
 
     const analysisRequestId = await ownedAnalysisId(input.analysisRequestId, ownerId);

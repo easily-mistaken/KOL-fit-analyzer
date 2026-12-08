@@ -315,6 +315,10 @@ html:has([data-surface="agency"]) body {
 @media (hover: hover) {
   .timeline-track:hover { animation-play-state: paused; }
 }
+/* Touch: press and hold the timeline to pause it. */
+@media (hover: none) {
+  .timeline-track:active { animation-play-state: paused; }
+}
 
 /* Scroll reveal (<Reveal>): a scroll-driven animation, no JavaScript. Content
    already on screen at load is past its entry range, so it paints fully

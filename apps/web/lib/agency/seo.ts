@@ -174,8 +174,8 @@ export function guideJsonLd(guide: Guide) {
         url,
         mainEntityOfPage: url,
         image: absoluteUrl("/opengraph-image"),
-        datePublished: guide.published,
-        dateModified: guide.updated,
+        datePublished: `${guide.published}T00:00:00+00:00`,
+        dateModified: `${guide.updated}T00:00:00+00:00`,
         inLanguage: "en",
         author: PROVIDER(),
         publisher: { ...PROVIDER(), logo: absoluteUrl("/icon.svg") },
@@ -256,11 +256,11 @@ export function projectJsonLd(project: Project) {
       name: projectHeadline(project),
       description: project.approach ?? project.objective ?? projectHeadline(project),
       thumbnailUrl: [absoluteUrl(project.video.poster)],
-      uploadDate: project.published,
+      uploadDate: `${project.published}T00:00:00+00:00`,
       contentUrl: project.video.src.startsWith("http") ? project.video.src : absoluteUrl(project.video.src),
       ...(project.durationSeconds ? { duration: isoDuration(project.durationSeconds) } : {}),
       url,
-      creator: { "@id": ORG_ID },
+      creator: PROVIDER(),
     });
   }
   return { "@context": "https://schema.org", "@graph": graph };

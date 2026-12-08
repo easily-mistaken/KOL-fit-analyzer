@@ -18,9 +18,10 @@ import {
 } from "@kol-fit/shared";
 import { createLlmProvider, type ClassifyOrgInput } from "@kol-fit/llm";
 import { scoreAnalysis } from "@kol-fit/scoring";
-import { createTwitterProvider } from "@kol-fit/twitter";
+import { createTwitterProvider, TwitterApiError } from "@kol-fit/twitter";
 
 import { ingestOrgContext } from "../ingestion/org-context.js";
+import { AnalysisInputError } from "./errors.js";
 import { collectEngagedAccounts } from "./collect-engagement.js";
 import { selectTopPosts } from "./select-posts.js";
 import type {
@@ -51,6 +52,35 @@ const DEFAULT_ENGAGEMENT_FETCH_CONCURRENCY = 6;
 const ACTIVITY_PROBE_LIMIT = 20;
 
 const DAY_MS = 86_400_000;
+
+// When the freshness probe fails, the main timeline may be a long-TTL cached
+// copy. Older than this, it is not trusted for "days since last post".
+const STALE_TIMELINE_ACTIVITY_DAYS = 1;
+
+type Settled<T> = { ok: true; value: T } | { ok: false; error: unknown };
+
+function settle<T>(p: Promise<T>): Promise<Settled<T>> {
+  return p.then(
+    (value) => ({ ok: true as const, value }),
+    (error: unknown) => ({ ok: false as const, error })
+  );
+}
+
+function unwrap<T>(r: Settled<T>): T {
+  if (r.ok) return r.value;
+  throw r.error;
+}
+
+/** A provider error saying the account doesn't exist. Structural (name +
+ *  code) so it also matches across module realms. */
+function isNotFound(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { name?: unknown }).name === "TwitterApiError" &&
+    (error as { code?: unknown }).code === "not_found"
+  );
+}
 
 function postTimeMs(t: Tweet): number | null {
   if (!t.createdAt) return null;
@@ -222,26 +252,75 @@ export async function runAnalysis(
   // The freshness probe (Unit 48) rides along: a tiny short-TTL page whose only
   // job is keeping the activity signal current when the deep timeline is served
   // from a long-TTL cache. Optional capability, and best-effort: a probe
-  // failure degrades activity to the main timeline, never fails the analysis.
-  const [orgProfile, kolProfile, kolPosts, kolReplies, probePosts] =
-    await Promise.all([
-      twitter.getUserProfile(request.orgHandle),
-      twitter.getUserProfile(request.kolHandle),
-      twitter.getUserTweets(request.kolHandle, caps.kolPostsFetched),
-      twitter.getUserReplies(request.kolHandle, caps.kolRepliesFetched),
-      typeof twitter.getLatestTweets === "function"
-        ? twitter
-            .getLatestTweets(request.kolHandle, ACTIVITY_PROBE_LIMIT)
-            .catch((): Tweet[] => [])
-        : Promise.resolve<Tweet[]>([]),
-    ]);
+  // failure degrades activity to the main timeline (or to no activity read when
+  // that timeline is stale), never fails the analysis.
+  //
+  // allSettled (not all) so a typo'd creator handle can be told apart from a
+  // provider outage: the profile lookup returns null AND the timeline comes
+  // back empty or not_found. Any other failure is re-thrown unchanged.
+  let probeFailed = typeof twitter.getLatestTweets !== "function";
+  const [orgRes, kolRes, postsRes, repliesRes, probePosts] = await Promise.all([
+    settle(twitter.getUserProfile(request.orgHandle)),
+    settle(twitter.getUserProfile(request.kolHandle)),
+    settle(twitter.getUserTweets(request.kolHandle, caps.kolPostsFetched)),
+    settle(twitter.getUserReplies(request.kolHandle, caps.kolRepliesFetched)),
+    typeof twitter.getLatestTweets === "function"
+      ? twitter
+          .getLatestTweets(request.kolHandle, ACTIVITY_PROBE_LIMIT)
+          .catch((): Tweet[] => {
+            probeFailed = true;
+            return [];
+          })
+      : Promise.resolve<Tweet[]>([]),
+  ]);
+  if (probePosts.length === 0) probeFailed = true;
+
+  const kolProfileMissing = kolRes.ok && kolRes.value === null;
+  const kolTimelineMissing =
+    (postsRes.ok && postsRes.value.length === 0) ||
+    (!postsRes.ok && isNotFound(postsRes.error));
+  if (kolProfileMissing && kolTimelineMissing) {
+    // "Check the spelling" is terminal (no Retry), so it needs the provider
+    // to SAY not found. A null profile plus an empty timeline is also what a
+    // soft outage looks like (exhausted credits return empty success
+    // envelopes), and a returning brand's cached profile would hide that, so
+    // anything short of an explicit not-found is a retryable outage.
+    if (postsRes.ok) {
+      throw new TwitterApiError(
+        "provider_error",
+        "Provider returned no profile and no posts for the creator."
+      );
+    }
+    throw new AnalysisInputError(
+      "kol_not_found",
+      request.kolHandle,
+      "not_found",
+      `No X account found for the creator @${request.kolHandle}.`
+    );
+  }
+  const orgProfile = unwrap(orgRes);
+  const kolProfile = unwrap(kolRes);
+  const kolPosts = unwrap(postsRes);
+  const kolReplies = unwrap(repliesRes);
 
   // Guard (2026-07-14 live-calibration finding): a provider soft-failure (e.g.
   // exhausted API credits returning success envelopes with no data) must fail
   // the analysis loudly — zero fetched posts would otherwise flow through and
   // produce a confident-looking garbage verdict.
   if (kolPosts.length === 0) {
-    throw new Error(
+    // The profile says the account has posts, yet none came back: that is the
+    // provider failing (or a protected account), not an empty creator. Retry
+    // it as an outage instead of telling the user the account is unusable.
+    if ((kolProfile?.tweetCount ?? 0) > 0) {
+      throw new TwitterApiError(
+        "provider_error",
+        `Profile for @${request.kolHandle} lists posts but the timeline came back empty.`
+      );
+    }
+    throw new AnalysisInputError(
+      "kol_unanalyzable",
+      request.kolHandle,
+      "no_posts",
       `No posts could be fetched for @${request.kolHandle} — the KOL is unanalyzable (empty or unavailable Twitter data).`
     );
   }
@@ -253,15 +332,31 @@ export async function runAnalysis(
   const originalPosts = kolPosts.filter((t) => !isRepost(t));
   const repostShare = 1 - originalPosts.length / kolPosts.length;
   if (originalPosts.length === 0) {
-    throw new Error(
+    throw new AnalysisInputError(
+      "kol_unanalyzable",
+      request.kolHandle,
+      "only_reposts",
       `All ${kolPosts.length} fetched posts from @${request.kolHandle} are reposts of other accounts. There is no original content to analyze, and reposted engagement belongs to the original authors, so a meaningful fit can't be computed.`
     );
   }
   // Activity from the freshest data available: probe first, main timeline as
-  // the fallback. Relative to the pipeline clock (injectable for tests).
+  // the fallback. Relative to the pipeline clock (injectable for tests). When
+  // the probe failed and the main timeline is an old cached copy (prod caches
+  // it for 30 days), recency is unknown: skip the activity factor rather than
+  // penalise an active creator with month-old data.
+  const nowMs = now().getTime();
+  const timelineFetchedAt = twitter.timelineFetchedAt?.(
+    request.kolHandle,
+    caps.kolPostsFetched
+  );
+  const timelineAgeDays = timelineFetchedAt
+    ? Math.max(0, (nowMs - timelineFetchedAt.getTime()) / DAY_MS)
+    : 0;
+  const staleTimelineOnly =
+    probeFailed && timelineAgeDays > STALE_TIMELINE_ACTIVITY_DAYS;
   const activity =
-    activityStats(probePosts, now().getTime()) ??
-    activityStats(originalPosts, now().getTime());
+    activityStats(probePosts, nowMs) ??
+    (staleTimelineOnly ? undefined : activityStats(originalPosts, nowMs));
 
   // Guard (Unit 41 live-verification finding): an empty/failed ORG profile fetch
   // (null after normalization — e.g. a renamed/suspended handle) with no manual
@@ -271,7 +366,10 @@ export async function runAnalysis(
   // mirroring the empty-KOL-posts guard. (With a manual brief the brief defines
   // the target, so the run can still proceed.)
   if (orgProfile === null && buildManualBrief(request) === undefined) {
-    throw new Error(
+    throw new AnalysisInputError(
+      "org_unresolvable",
+      request.orgHandle,
+      "not_found",
       `No profile could be fetched for the brand @${request.orgHandle} and no manual brief was provided — the brand can't be classified, so a meaningful audience match can't be computed. Check the handle or add product/target context.`
     );
   }
@@ -508,7 +606,9 @@ export async function runAnalysis(
         `Timeline: ${kolPosts.length} recent posts fetched, ${kolPosts.length - originalPosts.length} reposts (${Math.round(repostShare * 100)}%) excluded from content and engagement analysis.` +
           (activity
             ? ` Last original post ${Math.round(activity.daysSinceLastOriginalPost)} day(s) ago; ~${Math.round(activity.originalPostsPerWeek * 10) / 10} original posts/week.`
-            : " No post timestamps were available for an activity read."),
+            : staleTimelineOnly
+              ? ` Activity not scored: the live check for recent posts failed and the saved timeline is ${Math.round(timelineAgeDays)} day(s) old.`
+              : " No post timestamps were available for an activity read."),
         `Providers: twitter=${twitterProviderKind}, llm=${llmProviderKind} (model ${llm.model}).`,
         `Website ingestion: ${orgContext.website.status}; docs ingestion: ${orgContext.docs.status}.`,
       ],

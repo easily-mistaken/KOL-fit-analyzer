@@ -21,6 +21,12 @@ export interface TwitterProvider {
    *  cheap TTL. Optional capability: callers must tolerate its absence. */
   getLatestTweets?(handle: string, limit: number): Promise<Tweet[]>;
 
+  /** When the data behind the last getUserTweets(handle, limit) call was
+   *  actually fetched from X (a cache hit reports the original fetch time).
+   *  Optional capability of the caching decorator; undefined when unknown.
+   *  Lets the activity signal refuse to judge recency from a stale timeline. */
+  timelineFetchedAt?(handle: string, limit: number): Date | undefined;
+
   /** A user's own replies, newest-first, capped by `limit`. */
   getUserReplies(handle: string, limit: number): Promise<Tweet[]>;
 

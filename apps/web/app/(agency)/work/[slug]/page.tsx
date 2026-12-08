@@ -19,7 +19,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const project = projectBySlug((await params).slug);
   if (!project) return {};
   return pageMetadata({
-    title: `${projectHeadline(project)} · OverlapX`,
+    // Keep it under ~60 characters so Google shows it whole: long headlines
+    // drop the brand suffix.
+    title: projectHeadline(project).length > 48 ? projectHeadline(project) : `${projectHeadline(project)} · OverlapX`,
     description: project.objective ?? project.approach ?? projectHeadline(project),
     path: `/work/${project.slug}`,
     images: project.video?.poster ? [project.video.poster] : undefined,
@@ -62,6 +64,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           category={project.category}
           aspect={project.aspect}
           controls
+          label={`${projectHeadline(project)} (video)`}
           priority
           className={
             project.aspect === "16:9"
@@ -80,6 +83,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </div>
           ))}
           {project.post ? (
+            <div>
             <a
               href={project.post.url}
               target="_blank"
@@ -88,6 +92,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             >
               View on {project.post.platform} <ArrowUpRight className="h-4 w-4" />
             </a>
+            </div>
           ) : null}
         </dl>
 

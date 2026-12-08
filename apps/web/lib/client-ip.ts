@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
 import { createHmac } from "node:crypto";
 
+import { appSecret } from "@/lib/server-secret";
+
 // Client IP for per-IP abuse caps. The owner cookie is client-controlled, so a
 // script that never sends it gets a fresh quota on every request; the IP is the
 // signal it cannot drop.
@@ -44,8 +46,7 @@ export function ipRateKey(ip: string): string {
 export async function getClientIpHash(): Promise<string | null> {
   const ip = (await headers()).get("x-real-ip")?.trim();
   if (!ip) return null;
-  const secret = process.env.APP_SECRET?.trim() || "overlapx-dev-ip-key";
-  return createHmac("sha256", secret)
+  return createHmac("sha256", appSecret())
     .update(`client-ip:v1:${ipRateKey(ip)}`)
     .digest("hex")
     .slice(0, 32);

@@ -3,4 +3,9 @@
 export * from "./constants.js";
 export * from "./payloads.js";
 export { getBoss, stopBoss, resolvePgBossOptions } from "./boss.js";
-export { enqueueAnalysisRun } from "./enqueue.js";
+export {
+  enqueueAnalysisRun,
+  hasLiveAnalysisRun,
+  analysisRunSendOptions,
+  ANALYSIS_RUN_EXPIRE_SECONDS,
+} from "./enqueue.js";

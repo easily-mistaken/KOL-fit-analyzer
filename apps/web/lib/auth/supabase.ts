@@ -46,7 +46,25 @@ export async function createServerSupabase() {
   );
 }
 
-type SupabaseClaims = { sub?: unknown; email?: unknown } | null | undefined;
+type SupabaseClaims =
+  | { sub?: unknown; email?: unknown; is_anonymous?: unknown; app_metadata?: { provider?: unknown; providers?: unknown } }
+  | null
+  | undefined;
+
+/**
+ * Sign-in is Google-only by design, but that is enforced by the login UI alone:
+ * if the Supabase project ever has Email or Anonymous sign-ins enabled, a
+ * script holding the public anon key could mint accounts (each with a fresh
+ * analysis allowance and a self-asserted "verified" email). Only sessions that
+ * came through Google count as signed in; anything else reads as anonymous.
+ */
+function isGoogleSession(claims: NonNullable<SupabaseClaims>): boolean {
+  if (claims.is_anonymous === true) return false;
+  const meta = claims.app_metadata;
+  if (!meta) return false;
+  if (meta.provider === "google") return true;
+  return Array.isArray(meta.providers) && meta.providers.includes("google");
+}
 
 /**
  * Extracts the JWT-verified claims (getClaims, never getSession).
@@ -60,7 +78,8 @@ type SupabaseClaims = { sub?: unknown; email?: unknown } | null | undefined;
 const readClaims = cache(async (): Promise<SupabaseClaims> => {
   const supabase = await createServerSupabase();
   const { data } = await supabase.auth.getClaims();
-  return data?.claims as SupabaseClaims;
+  const claims = data?.claims as SupabaseClaims;
+  return claims && isGoogleSession(claims) ? claims : null;
 });
 
 /** The signed-in Supabase user id (claims.sub), or null. */

@@ -11,6 +11,8 @@ import { prisma } from "@kol-fit/db";
 import { getCurrentUser } from "@/lib/auth";
 import { buildDetailedRequestNotification, notifyOperator } from "@/lib/notify";
 import { ensureOwnerId, ownedAnalysisId } from "@/lib/owner";
+import { getClientIpHash } from "@/lib/client-ip";
+import { allowIp } from "@/lib/ip-throttle";
 
 // Detailed-report concierge requests (Unit 35). Public: anyone may raise a
 // request at any time (this is the alternative path to the self-serve run).
@@ -59,6 +61,19 @@ export async function POST(request: Request): Promise<NextResponse> {
       return json(
         err("validation_error", "Add your email so we can follow up."),
         400
+      );
+    }
+
+    // Per-IP and site-wide brakes on top of the per-browser cap below: a
+    // script that drops the owner cookie gets a fresh owner every request.
+    const ipHash = await getClientIpHash();
+    const lastHour = await prisma.detailedReportRequest.count({
+      where: { createdAt: { gte: new Date(Date.now() - 3600_000) } },
+    });
+    if (!allowIp("detailed", ipHash, 3, 24 * 3600_000) || lastHour >= 30) {
+      return json(
+        err("rate_limited", "We already have your request. We'll be in touch on Telegram soon."),
+        429
       );
     }
 

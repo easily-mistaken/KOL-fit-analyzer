@@ -85,15 +85,40 @@ const nextConfig = {
   // as a separate request. On a phone that request blocked the first paint by
   // ~0.6 s; inlined, the page can paint from the HTML alone.
   experimental: { inlineCss: true },
+  // No "X-Powered-By: Next.js" banner on every response.
+  poweredByHeader: false,
+  // Baseline security headers on every response. Framing is limited to our
+  // own origin (clickjacking on /admin approve/decline and sign-in); HSTS
+  // without includeSubDomains, so no other subdomain is forced onto HTTPS.
+  // Report share links carry their token in the URL, so those pages send no
+  // Referer at all.
+  async headers() {
+    const base = [
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Strict-Transport-Security", value: "max-age=31536000" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+    ];
+    return [
+      { source: "/:path*", headers: base },
+      { source: "/creator-fit/r/:token*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+    ];
+  },
   async redirects() {
-    return MOVED_TOOL_PATHS.flatMap((p) => [
+    return [
+      // Browsers and crawlers still ask for /favicon.ico; the icon is app/icon.svg.
+      { source: "/favicon.ico", destination: "/icon.svg", permanent: true },
+      ...MOVED_TOOL_PATHS.flatMap((p) => [
       { source: `/${p}`, destination: `/creator-fit/${p}`, permanent: true },
       {
         source: `/${p}/:rest*`,
         destination: `/creator-fit/${p}/:rest*`,
         permanent: true,
       },
-    ]);
+    ]),
+    ];
   },
 };
 

@@ -46,6 +46,10 @@ export interface Guide {
 
 const GALLERY = `[${LAUNCH_GALLERY.name}](${LAUNCH_GALLERY.url})`;
 
+// Read from work.ts so the guide never drifts from the case study's counts.
+const OUTCOME_VIEWS =
+  PROJECTS.find((p) => p.slug === "outcome-sports-markets")?.metrics?.find((m) => m.label === "views")?.value ?? "127K";
+
 export const GUIDES: Guide[] = [
   {
     slug: "launch-video-for-x",
@@ -63,7 +67,7 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "On X a video starts playing while people are still scrolling. The first second decides whether they stop, so it has to show what changed: your product doing the new thing, one bold line of type, or a question your buyer already has.",
           "Logo stings, slow fades and intros belong at the end, if anywhere. Your name is already on the post above the video.",
-          "Our [video for Outcome's sports markets](/work/outcome-sports-markets) opens on real match footage cut against the product UI and is over in 19 seconds. It drew 127K views on X at last count.",
+          `Our [video for Outcome's sports markets](/work/outcome-sports-markets) opens on real match footage cut against the product UI and is over in 19 seconds. It drew ${OUTCOME_VIEWS} views on X at last count.`,
         ],
       },
       {
@@ -224,9 +228,9 @@ export const GUIDES: Guide[] = [
   {
     slug: "ai-video-for-brands",
     title: "AI video for brands: where it works and where it does not",
-    metaTitle: "AI video for brands: where it works, where it does not · OverlapX",
+    metaTitle: "AI video for brands: what works, what fails · OverlapX",
     metaDescription:
-      "Where AI video helps a brand and where it falls short: worlds, metaphors and stories versus exact product UI and type, and how to combine it with motion graphics.",
+      "Where AI video helps a brand and where it falls short: worlds and stories versus exact product UI and type, and how to pair it with motion graphics.",
     summary:
       "AI video is strongest at what is expensive or impossible to film: imagined worlds, metaphors, characters and cinematic scenes. It is weakest at what must be exact: your product UI, readable on-screen text and your logo. The best brand videos combine the two, with AI scenes for the story and motion graphics for the product, type and brand.",
     published: "2026-11-21",
@@ -296,9 +300,9 @@ export const GUIDES: Guide[] = [
   {
     slug: "choose-a-launch-video-agency",
     title: "How to choose a launch video agency",
-    metaTitle: "How to choose a launch video agency (crypto, AI, startups) · OverlapX",
+    metaTitle: "How to choose a launch video agency · OverlapX",
     metaDescription:
-      "What to look for in a launch video agency for X: real posts with public results, fluency in your market, your real product on screen, and terms that fit your launch.",
+      "What to look for in a launch video agency for X: real posts with public results, fluency in your market, your real product on screen and fair terms.",
     summary:
       "Judge a launch video agency on four things: videos it has made for X with links to the real posts and their public results, fluency in your market, the craft to show your real product, and terms that fit your launch: turnaround, every format, and what happens if you do not like the first cut. Ask for posts, not a showreel.",
     published: "2026-11-21",

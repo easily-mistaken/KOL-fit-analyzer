@@ -19,8 +19,17 @@ export const viewport: Viewport = {
 export default function AgencyLayout({ children }: { children: ReactNode }) {
   return (
     <div data-theme="dark" data-surface="agency" className="flex min-h-dvh flex-col bg-base text-foreground">
+      {/* Keyboard users skip the header straight to the page. */}
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-full bg-accent-primary px-5 py-3 text-sm font-medium text-accent-contrast focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
       <AgencyHeader />
-      <main className="flex-1">{children}</main>
+      <main id="main" className="flex-1">
+        {children}
+      </main>
       <AgencyFooter />
     </div>
   );

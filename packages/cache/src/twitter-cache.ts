@@ -6,7 +6,7 @@ import type {
 import type { TwitterProvider, UsageStats } from "@kol-fit/twitter";
 
 import type { CacheConfig } from "./config.js";
-import type { CacheStore } from "./store.js";
+import type { CacheEntry, CacheStore } from "./store.js";
 
 // v2: Unit 29A enriched normalization (reply/quote text, media). Bumped so
 // pre-enrichment cached payloads can't silently starve an enriched analysis.
@@ -19,6 +19,37 @@ const norm = (s: string): string => s.trim().toLowerCase();
  *  provider factory resolves. */
 function resolveKind(explicit?: string): string {
   return (explicit ?? process.env.TWITTER_PROVIDER ?? "mock").trim().toLowerCase();
+}
+
+/** Empty results are cached only this long (seconds). A provider blip or an
+ *  out-of-credits moment returns [] or null, and caching that for the full
+ *  TTL (30 days in prod) would make a real handle look empty for a month. A
+ *  short TTL still absorbs a burst of repeat lookups for a genuinely empty
+ *  list. */
+export const EMPTY_RESULT_TTL_SECONDS = 600;
+
+/** TTL to store `value` under, or null to not cache it at all. Null/undefined
+ *  (profile not found, or a soft provider failure) is never cached; an empty
+ *  array is cached briefly; anything else gets the normal TTL. */
+export function cacheTtlFor(value: unknown, ttlSeconds: number, emptyIsSuspect = true): number | null {
+  if (value === null || value === undefined) return null;
+  if (emptyIsSuspect && Array.isArray(value) && value.length === 0) {
+    return Math.min(ttlSeconds, EMPTY_RESULT_TTL_SECONDS);
+  }
+  return ttlSeconds;
+}
+
+/** Entries written before the short empty TTL existed: a null payload, or an
+ *  empty array older than the short TTL. Treated as a miss so already-poisoned
+ *  rows heal on the next read instead of lasting out their 30 days. */
+function isUntrustedEmptyHit(hit: CacheEntry, nowMs: number, emptyIsSuspect = true): boolean {
+  if (hit.payload === null || hit.payload === undefined) return true;
+  return (
+    emptyIsSuspect &&
+    Array.isArray(hit.payload) &&
+    hit.payload.length === 0 &&
+    nowMs - hit.fetchedAt.getTime() > EMPTY_RESULT_TTL_SECONDS * 1000
+  );
 }
 
 export interface CacheHitStats {
@@ -34,6 +65,8 @@ export interface CacheHitStats {
  */
 export class CachingTwitterProvider implements TwitterProvider {
   readonly cacheStats: CacheHitStats = { hits: 0, misses: 0 };
+  /** key -> when its data was fetched from X (per run; feeds timelineFetchedAt). */
+  private readonly fetchedAt = new Map<string, Date>();
   /** Kind-namespaced key prefix, e.g. `tw:v2:twitterapi`. */
   private readonly ns: string;
 
@@ -46,16 +79,25 @@ export class CachingTwitterProvider implements TwitterProvider {
     this.ns = `${KEY_PREFIX}:${resolveKind(kind)}`;
   }
 
+  /**
+   * `emptyIsSuspect`: an empty list from THIS call usually means the provider
+   * failed softly (a creator's profile or timeline is never really empty), so
+   * it is cached only briefly. Per-post replies, quotes and retweeters, a
+   * creator's replies and followers are often genuinely empty; for those an
+   * empty list keeps the full TTL, or every re-run would pay to re-fetch them.
+   */
   private async cached<T>(
     key: string,
     ttlSeconds: number,
-    fetchFn: () => Promise<T>
+    fetchFn: () => Promise<T>,
+    emptyIsSuspect = true
   ): Promise<T> {
     if (!this.config.enabled) return fetchFn();
     try {
       const hit = await this.store.get(key);
-      if (hit) {
+      if (hit && !isUntrustedEmptyHit(hit, Date.now(), emptyIsSuspect)) {
         this.cacheStats.hits++;
+        this.fetchedAt.set(key, hit.fetchedAt);
         return hit.payload as T;
       }
     } catch {
@@ -63,12 +105,22 @@ export class CachingTwitterProvider implements TwitterProvider {
     }
     this.cacheStats.misses++;
     const value = await fetchFn();
+    this.fetchedAt.set(key, new Date());
+    const ttl = cacheTtlFor(value, ttlSeconds, emptyIsSuspect);
+    if (ttl === null) return value;
     try {
-      await this.store.set(key, value, ttlSeconds);
+      await this.store.set(key, value, ttl);
     } catch {
       /* miss-safe: caching write failure must not fail the analysis */
     }
     return value;
+  }
+
+  /** When the data behind the last getUserTweets(handle, limit) call was
+   *  actually fetched from X: the stored fetchedAt on a cache hit, the call
+   *  time on a miss. Undefined when that call has not been made. */
+  timelineFetchedAt(handle: string, limit: number): Date | undefined {
+    return this.fetchedAt.get(`${this.ns}:tweets:${norm(handle)}:${limit}`);
   }
 
   getUserProfile(handle: string): Promise<TwitterUser | null> {
@@ -106,7 +158,8 @@ export class CachingTwitterProvider implements TwitterProvider {
     return this.cached(
       `${this.ns}:replies:${norm(handle)}:${limit}`,
       this.config.ttls.tweetsSeconds,
-      () => this.inner.getUserReplies(handle, limit)
+      () => this.inner.getUserReplies(handle, limit),
+      false
     );
   }
 
@@ -114,7 +167,8 @@ export class CachingTwitterProvider implements TwitterProvider {
     return this.cached(
       `${this.ns}:tweetReplies:${tweetId}:${limit}`,
       this.config.ttls.tweetsSeconds,
-      () => this.inner.getTweetReplies(tweetId, limit)
+      () => this.inner.getTweetReplies(tweetId, limit),
+      false
     );
   }
 
@@ -122,7 +176,8 @@ export class CachingTwitterProvider implements TwitterProvider {
     return this.cached(
       `${this.ns}:tweetQuotes:${tweetId}:${limit}`,
       this.config.ttls.tweetsSeconds,
-      () => this.inner.getTweetQuotes(tweetId, limit)
+      () => this.inner.getTweetQuotes(tweetId, limit),
+      false
     );
   }
 
@@ -133,7 +188,8 @@ export class CachingTwitterProvider implements TwitterProvider {
     return this.cached(
       `${this.ns}:retweeters:${tweetId}:${limit}`,
       this.config.ttls.tweetsSeconds,
-      () => this.inner.getTweetRetweeters(tweetId, limit)
+      () => this.inner.getTweetRetweeters(tweetId, limit),
+      false
     );
   }
 
@@ -141,7 +197,8 @@ export class CachingTwitterProvider implements TwitterProvider {
     return this.cached(
       `${this.ns}:followers:${norm(handle)}:${limit}`,
       this.config.ttls.tweetsSeconds,
-      () => this.inner.getFollowers(handle, limit)
+      () => this.inner.getFollowers(handle, limit),
+      false
     );
   }
 

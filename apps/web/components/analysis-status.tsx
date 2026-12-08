@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import {
   APP_NAME,
+  isInputErrorCode,
   type ApiResponse,
   type AudienceGlimpse,
   type JobStatus,
@@ -805,6 +806,9 @@ function FailedBody({
 }) {
   const [retrying, setRetrying] = React.useState(false);
   const [retryError, setRetryError] = React.useState<string | null>(null);
+  // A typo'd handle or an unmeasurable creator fails the same way on every
+  // retry, so offer a new analysis instead of a retry button.
+  const inputProblem = isInputErrorCode(job.errorCode);
 
   // Manual retry (Unit 40): re-queues the same analysis — the caches make the
   // re-run fast — then re-enters the queued/running experience.
@@ -839,7 +843,9 @@ function FailedBody({
           {job.errorMessage ?? "The analysis could not be completed."}
         </p>
         <p className="text-xs text-secondary-foreground">
-          Failed runs don&apos;t count against your analyses. Retrying is free.
+          {inputProblem
+            ? "Failed runs don't count against your analyses."
+            : "Failed runs don't count against your analyses. Retrying is free."}
         </p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 font-mono text-xs text-muted-foreground">
           {job.errorCode && <span>{job.errorCode}</span>}
@@ -857,15 +863,17 @@ function FailedBody({
       )}
 
       <div className="flex flex-wrap gap-3">
-        <Button size="sm" onClick={retry} disabled={retrying}>
-          {retrying ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <RotateCcw className="h-4 w-4" />
-          )}
-          Retry analysis
-        </Button>
-        <Button asChild variant="outline" size="sm">
+        {!inputProblem && (
+          <Button size="sm" onClick={retry} disabled={retrying}>
+            {retrying ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RotateCcw className="h-4 w-4" />
+            )}
+            Retry analysis
+          </Button>
+        )}
+        <Button asChild variant={inputProblem ? "default" : "outline"} size="sm">
           <Link href="/creator-fit">Start a new analysis</Link>
         </Button>
         <Button asChild variant="ghost" size="sm">

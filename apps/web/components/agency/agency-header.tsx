@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -34,8 +34,25 @@ export function AgencyHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
   // Close the mobile sheet on navigation.
   useEffect(() => setOpen(false), [pathname]);
+
+  // Mobile sheet keyboard support: focus its first link when it opens, and
+  // Escape closes it and hands focus back to the toggle.
+  useEffect(() => {
+    if (!open) return;
+    menuRef.current?.querySelector<HTMLElement>("a,button")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <header
@@ -56,6 +73,7 @@ export function AgencyHeader() {
             <Link
               key={l.href}
               href={l.href}
+              aria-current={pathname?.startsWith(l.href) ? "page" : undefined}
               className={cn(
                 "rounded-full px-3.5 py-2 text-sm transition-colors",
                 pathname?.startsWith(l.href) ? "text-foreground" : "text-secondary-foreground hover:text-foreground"
@@ -84,7 +102,9 @@ export function AgencyHeader() {
         </nav>
 
         <button
+          ref={toggleRef}
           type="button"
+          aria-controls="agency-mobile-menu"
           onClick={() => setOpen((v) => !v)}
           className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-strong text-foreground md:hidden"
           aria-expanded={open}
@@ -97,7 +117,7 @@ export function AgencyHeader() {
       {open ? (
         // Capped to the screen below the bar and scrollable, so the last link
         // and the CTA stay reachable on short or landscape phones.
-        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-default px-4 pb-6 pt-2 md:hidden">
+        <div ref={menuRef} id="agency-mobile-menu" className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-default px-4 pb-6 pt-2 md:hidden">
           <nav className="flex flex-col">
             {[
               ...LINKS,

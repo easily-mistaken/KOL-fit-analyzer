@@ -1,0 +1,23 @@
+[Unit]
+Description=OverlapX (Next.js web + pg-boss worker)
+After=network-online.target
+Wants=network-online.target
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Service]
+Type=simple
+User=overlapx
+Group=overlapx
+WorkingDirectory=/srv/overlapx
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node scripts/start.mjs
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=overlapx
+
+[Install]
+WantedBy=multi-user.target

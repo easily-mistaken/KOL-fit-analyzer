@@ -20,7 +20,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { buildFirstRunNotification, notifyOperator } from "@/lib/notify";
 import { ensureOwnerId, getOwnerId } from "@/lib/owner";
 import { getClientIpHash } from "@/lib/client-ip";
-import { checkAnalysisRateLimit } from "@/lib/rate-limit";
+import { checkAnalysisRateLimit, lockAnalysisCreation } from "@/lib/rate-limit";
 import { checkTierGate } from "@/lib/tier-gate";
 
 // Prisma + the pg driver adapter require the Node.js runtime (not Edge).
@@ -181,42 +181,68 @@ export async function POST(req: Request): Promise<Response> {
     // Tiered access funnel (Unit 34): 3 lifetime anonymous → login → 10
     // lifetime per account → concierge tier. Runs BEFORE the daily abuse
     // limit so the funnel message wins.
-    const user = await getCurrentUser();
-    const tier = await checkTierGate(ownerId, Boolean(user));
-    if (!tier.allowed) {
-      return json(
-        err(tier.code, tier.message),
-        tier.code === "login_required" ? 401 : 403
-      );
-    }
-
+    //
     // Abuse & cost controls (Unit 26): refuse over-limit creations before doing
-    // any work. Two count() reads (+ optional spend sum) against saved records —
-    // not analysis work. Kept inside the try so DB errors fall to the 500 path.
+    // any work. count() reads (+ optional spend sum) against saved records, not
+    // analysis work. Kept inside the try so DB errors fall to the 500 path.
+    //
+    // Both are count-then-create, so the checks and the insert share one
+    // transaction that first takes an advisory lock on the owner (and the IP
+    // when known). Parallel POSTs from one browser or network then run one at
+    // a time and each sees the rows the previous one created, instead of all
+    // reading the same count and all passing.
+    const user = await getCurrentUser();
     const clientIpHash = await getClientIpHash();
-    const decision = await checkAnalysisRateLimit(ownerId, clientIpHash);
-    if (!decision.allowed) {
-      return json(err("rate_limited", decision.message), 429);
-    }
+    const outcome = await prisma.$transaction(
+      async (tx) => {
+        await lockAnalysisCreation(tx, ownerId, clientIpHash);
 
-    const created = await prisma.analysisRequest.create({
-      data: {
-        ownerId,
-        clientIpHash,
-        orgHandle: input.orgHandle,
-        kolHandle: input.kolHandle,
-        websiteUrl: input.websiteUrl ?? null,
-        docsUrl: input.docsUrl ?? null,
-        productCategory: input.productCategory ?? null,
-        targetUser: input.targetUser ?? null,
-        campaignGoal: input.campaignGoal ?? null,
-        stage: input.stage ?? null,
-        region: input.region ?? null,
-        // workspaceId omitted -> null (single internal workspace; null = default)
-        job: { create: {} }, // AnalysisJob.status defaults to QUEUED
+        const tier = await checkTierGate(ownerId, Boolean(user), tx);
+        if (!tier.allowed) {
+          return {
+            refused: json(
+              err(tier.code, tier.message),
+              tier.code === "login_required" ? 401 : 403
+            ),
+            created: null,
+          };
+        }
+
+        const decision = await checkAnalysisRateLimit(ownerId, clientIpHash, tx);
+        if (!decision.allowed) {
+          return {
+            refused: json(err("rate_limited", decision.message), 429),
+            created: null,
+          };
+        }
+
+        const created = await tx.analysisRequest.create({
+          data: {
+            ownerId,
+            clientIpHash,
+            orgHandle: input.orgHandle,
+            kolHandle: input.kolHandle,
+            websiteUrl: input.websiteUrl ?? null,
+            docsUrl: input.docsUrl ?? null,
+            productCategory: input.productCategory ?? null,
+            targetUser: input.targetUser ?? null,
+            campaignGoal: input.campaignGoal ?? null,
+            stage: input.stage ?? null,
+            region: input.region ?? null,
+            // workspaceId omitted -> null (single internal workspace; null = default)
+            job: { create: {} }, // AnalysisJob.status defaults to QUEUED
+          },
+          include: { job: true },
+        });
+        return { refused: null, created };
       },
-      include: { job: true },
-    });
+      // Waiting on the lock happens inside the transaction, so allow for a
+      // few queued same-owner requests ahead of this one.
+      { maxWait: 10_000, timeout: 20_000 }
+    );
+
+    if (outcome.refused) return outcome.refused;
+    const { created } = outcome;
 
     // A browser's FIRST analysis is a new user arriving — worth an alert. Every
     // subsequent run is not, so this fires only when the count is exactly 1

@@ -3,7 +3,7 @@
 //     the correct validity rules (positive-int count caps; >= 0 spend cap).
 //   - isRetryable() / decideRetry() classify transient vs terminal failures and
 //     respect the attempts/maxAttempts budget; RETRYABLE_CODES is exactly the
-//     six expected codes.
+//     seven expected codes.
 //
 // Run after `pnpm build`:  node scripts/checks/abuse-and-retry.regression.cjs
 // (or `pnpm check:abuse-and-retry`). No network, no DB, no keys.
@@ -83,6 +83,8 @@ const RETRYABLE = [
   "llm_rate_limited",
   "llm_timeout",
   "llm_unavailable",
+  // A finished run whose DB save failed (2026-12-08 reliability fix).
+  "storage_unavailable",
 ];
 const TERMINAL = [
   "twitter_auth",
@@ -91,10 +93,14 @@ const TERMINAL = [
   "llm_config",
   "llm_invalid_output",
   "analysis_failed",
+  // Input problems: a typo stays a typo (2026-12-08 reliability fix).
+  "kol_not_found",
+  "kol_unanalyzable",
+  "org_unresolvable",
 ];
 
-// RETRYABLE_CODES contains exactly the six expected codes.
-ck(`RETRYABLE_CODES has 6 entries (got ${RETRYABLE_CODES.size})`, RETRYABLE_CODES.size === 6);
+// RETRYABLE_CODES contains exactly the seven expected codes.
+ck(`RETRYABLE_CODES has 7 entries (got ${RETRYABLE_CODES.size})`, RETRYABLE_CODES.size === 7);
 ck(
   "RETRYABLE_CODES == expected set",
   RETRYABLE.every((c) => RETRYABLE_CODES.has(c))

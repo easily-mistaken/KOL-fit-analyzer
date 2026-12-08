@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/agency/seo";
 export const metadata = pageMetadata({
   title: "Work: AI films, motion graphics and hype edits · OverlapX",
   description:
-    "AI films, motion graphics, hype videos and fast cuts made by OverlapX for crypto, AI and product brands on X. Each video comes with its brief and results.",
+    "AI films, motion graphics, hype videos and fast cuts made by OverlapX for crypto, AI and product brands on X. Each video comes with its brief, and public results where the post is public.",
   path: "/work",
 });
 
@@ -19,7 +19,7 @@ export default function WorkPage() {
           as="h1"
           eyebrow="Work"
           title="Every style the timeline rewards."
-          lead="Filter by style. Each project shows the brief, the video and what it did once it hit the feed."
+          lead="Filter by style. Each project shows the brief, the video and, where the post is public, what it did on the feed."
           className="mb-10 sm:mb-12"
         />
         <WorkFilterNav />

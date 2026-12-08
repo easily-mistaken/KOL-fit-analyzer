@@ -16,6 +16,8 @@ export {
 export {
   CachingTwitterProvider,
   withTwitterCache,
+  cacheTtlFor,
+  EMPTY_RESULT_TTL_SECONDS,
   type CacheHitStats,
 } from "./twitter-cache.js";
 export {

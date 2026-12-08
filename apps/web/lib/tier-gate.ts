@@ -1,5 +1,9 @@
 import { decideTier, resolveTierLimits, type TierLimits } from "@kol-fit/shared";
-import { prisma } from "@kol-fit/db";
+import { prisma, type Prisma } from "@kol-fit/db";
+
+/** The shared client or an interactive-transaction client (the create route
+ *  runs the gate inside its locked transaction). */
+type DbClient = Prisma.TransactionClient;
 
 // Tiered access funnel (Unit 34): 3 lifetime analyses per anonymous browser →
 // Google login → 10 lifetime per account → the detailed-report concierge tier
@@ -33,9 +37,10 @@ function messageFor(
  *  meaningful for signed-in owners, where ownerId == User.id. */
 export async function getUserAnalysisLimit(
   userId: string,
-  fallback: number
+  fallback: number,
+  db: DbClient = prisma
 ): Promise<number> {
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: { analysisLimit: true },
   });
@@ -46,24 +51,28 @@ export async function getUserAnalysisLimit(
  *  for the gate AND the quota indicator (Unit 39). FAILED runs don't count
  *  (Unit 40 fairness) — the DAILY abuse caps still count everything, since
  *  they are spend protection rather than product allowance. */
-export async function countLifetimeAnalyses(ownerId: string): Promise<number> {
-  return prisma.analysisRequest.count({
+export async function countLifetimeAnalyses(
+  ownerId: string,
+  db: DbClient = prisma
+): Promise<number> {
+  return db.analysisRequest.count({
     where: { ownerId, job: { status: { not: "FAILED" } } },
   });
 }
 
 export async function checkTierGate(
   ownerId: string,
-  isAuthenticated: boolean
+  isAuthenticated: boolean,
+  db: DbClient = prisma
 ): Promise<TierGateDecision> {
   const base = resolveTierLimits(process.env);
   // Signed-in users may have a raised allowance (Unit 47); apply it before the
   // decision so the gate and its copy reflect their real limit.
   const userLifetime = isAuthenticated
-    ? await getUserAnalysisLimit(ownerId, base.userLifetime)
+    ? await getUserAnalysisLimit(ownerId, base.userLifetime, db)
     : base.userLifetime;
   const limits: TierLimits = { ...base, userLifetime };
-  const lifetime = await countLifetimeAnalyses(ownerId);
+  const lifetime = await countLifetimeAnalyses(ownerId, db);
   const decision = decideTier(lifetime, isAuthenticated, limits);
   if (decision.allowed) return { allowed: true };
   return {

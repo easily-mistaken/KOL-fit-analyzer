@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { redirect } from "next/navigation";
+import { appSecret } from "@/lib/server-secret";
 
 // Admin session (Unit 27). A single shared password from the environment gates
 // the read-only admin panel. This is an internal-operator gate, not a user
@@ -32,8 +33,7 @@ export function isAdminConfigured(): boolean {
  * back to the password without the server-only secret.
  */
 function signature(password: string, expiresAt: number): string {
-  const secret = process.env.APP_SECRET?.trim() ?? "";
-  return createHmac("sha256", `${secret}\0${password}`)
+  return createHmac("sha256", `${appSecret()}\0${password}`)
     .update(`kolfit-admin-v2:${expiresAt}`)
     .digest("hex");
 }

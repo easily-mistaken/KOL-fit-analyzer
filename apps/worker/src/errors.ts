@@ -1,3 +1,4 @@
+import { AnalysisInputError } from "@kol-fit/analysis";
 import { TwitterApiError } from "@kol-fit/twitter";
 import { OpenAiError } from "@kol-fit/llm";
 
@@ -16,6 +17,10 @@ export type AnalysisErrorCode =
   | "llm_timeout"
   | "llm_config"
   | "llm_unavailable"
+  | "kol_not_found"
+  | "kol_unanalyzable"
+  | "org_unresolvable"
+  | "storage_unavailable"
   | "analysis_stalled"
   | "analysis_failed";
 
@@ -45,6 +50,14 @@ const MESSAGES: Record<AnalysisErrorCode, string> = {
     "The analysis model is not configured correctly. An operator needs to check the model settings.",
   llm_unavailable:
     "The analysis model provider is temporarily unavailable. Please try again shortly.",
+  kol_not_found:
+    "We couldn't find that creator on X. Check the spelling of the handle and start a new analysis.",
+  kol_unanalyzable:
+    "That creator has no original public posts we could read, so there's nothing to measure. The account may be private, new, or only repost others.",
+  org_unresolvable:
+    "We couldn't find that brand on X. Check the spelling, or add a short product description so we can work from that.",
+  storage_unavailable:
+    "We hit a temporary problem saving this analysis. Please try again shortly.",
   analysis_stalled:
     "The analysis stopped responding before it finished. Please try again.",
   analysis_failed: "The analysis couldn't be completed. Please try again.",
@@ -90,9 +103,56 @@ function providerCode(error: unknown, name: string): string | undefined {
   return undefined;
 }
 
+/**
+ * A database write in the worker failed even after local retries (report save,
+ * job status update). The pipeline result is fine; only persisting it failed,
+ * so this is transient and retryable, never a terminal "analysis failed".
+ */
+export class WorkerDbError extends Error {
+  constructor(step: string, cause: unknown) {
+    super(
+      `DB write failed (${step}): ${cause instanceof Error ? cause.message : String(cause)}`
+    );
+    this.name = "WorkerDbError";
+  }
+}
+
+// Handles only ever come from the validated request (HandleSchema), but the
+// copy is user-facing, so keep it to handle characters regardless.
+function safeHandle(handle: unknown): string | null {
+  if (typeof handle !== "string") return null;
+  const h = handle.replace(/[^A-Za-z0-9_]/g, "").slice(0, 15);
+  return h.length > 0 ? h : null;
+}
+
+/** Handle-specific copy for "the input can't be analyzed" failures. */
+function inputErrorMessage(
+  code: "kol_not_found" | "kol_unanalyzable" | "org_unresolvable",
+  rawHandle: unknown,
+  reason: unknown
+): string {
+  const h = safeHandle(rawHandle);
+  if (!h) return MESSAGES[code];
+  switch (code) {
+    case "kol_not_found":
+      return `We couldn't find @${h} on X. Check the spelling of the creator's handle and start a new analysis.`;
+    case "org_unresolvable":
+      return `We couldn't find the brand @${h} on X. Check the spelling, or add a short product description so we can work from that.`;
+    case "kol_unanalyzable":
+      return reason === "only_reposts"
+        ? `@${h} only reposts other accounts, so there's no original content to measure. Try a creator who posts their own work.`
+        : `@${h} has no public posts we could read. The account may be private or brand new, so there's nothing to measure yet.`;
+  }
+}
+
+const INPUT_CODES = new Set(["kol_not_found", "kol_unanalyzable", "org_unresolvable"]);
+
 // Transient-failure retry classification (Unit 26). Only provider-side timeouts,
-// rate limits, and outages are worth retrying; auth/config/not_found/
-// invalid_output/analysis_failed are terminal (a retry cannot fix them).
+// rate limits, outages, and a failed save are worth retrying; auth/config/not_found/
+// invalid_output/analysis_failed are terminal (a retry cannot fix them), as are
+// the input codes (kol_not_found, kol_unanalyzable, org_unresolvable): a typo
+// stays a typo. A failed DB write of a finished run (storage_unavailable) is
+// transient.
 export const RETRYABLE_CODES: ReadonlySet<AnalysisErrorCode> = new Set([
   "twitter_rate_limited",
   "twitter_timeout",
@@ -100,6 +160,7 @@ export const RETRYABLE_CODES: ReadonlySet<AnalysisErrorCode> = new Set([
   "llm_rate_limited",
   "llm_timeout",
   "llm_unavailable",
+  "storage_unavailable",
 ]);
 
 /** True when `code` is a transient failure worth retrying. */
@@ -131,6 +192,27 @@ export function classifyAnalysisError(error: unknown): {
   code: AnalysisErrorCode;
   message: string;
 } {
+  // Pipeline input errors (typo'd handle, private/repost-only creator,
+  // unresolvable brand): handle-specific copy, never retried.
+  const inputCode =
+    error instanceof AnalysisInputError
+      ? error.code
+      : providerCode(error, "AnalysisInputError");
+  if (inputCode && INPUT_CODES.has(inputCode)) {
+    const code = inputCode as "kol_not_found" | "kol_unanalyzable" | "org_unresolvable";
+    const e = error as { handle?: unknown; reason?: unknown };
+    return { code, message: inputErrorMessage(code, e.handle, e.reason) };
+  }
+
+  if (
+    error instanceof WorkerDbError ||
+    (typeof error === "object" &&
+      error !== null &&
+      (error as { name?: unknown }).name === "WorkerDbError")
+  ) {
+    return { code: "storage_unavailable", message: MESSAGES.storage_unavailable };
+  }
+
   const twCode =
     error instanceof TwitterApiError
       ? error.code

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     siteName: "OverlapX",
     title: "OverlapX Creator Fit",
     description: DESCRIPTION,
-    url: "/creator-fit",
+    // No og:url: every tool page (reports, /detailed) would claim /creator-fit.
     images: ["/overlapx-og.jpg"],
   },
   twitter: {

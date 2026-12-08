@@ -1,5 +1,6 @@
 import {
   DEFAULT_MAX_PAGES,
+  pagesForLimit,
   resolveBaseUrl,
   resolveTimeoutMs,
 } from "./endpoints.js";
@@ -39,6 +40,15 @@ type Raw = Record<string, unknown>;
 
 function asString(v: unknown): string | undefined {
   return typeof v === "string" && v.length > 0 ? v : undefined;
+}
+
+/** True when a soft-error message says the requested account doesn't exist or
+ *  is suspended. A typo'd handle must surface as not_found (a clear, terminal
+ *  "check the spelling"), not as a retryable provider outage. */
+export function isAccountMissingMessage(message: string): boolean {
+  return /not\s*found|does\s*n[o']?t\s*exist|no\s+such\s+user|suspended/i.test(
+    message
+  );
 }
 
 /**
@@ -155,7 +165,10 @@ export class TwitterApiClient {
    * Collect items across cursor pages up to `limit`. `arrayFrom` pulls the raw
    * item array from the envelope; `mapItem` normalizes each (null → skipped).
    * Stops at limit, `has_next_page:false`, an empty/repeated cursor, or the
-   * maxPages guard. A `status:"error"` mid-list throws.
+   * page budget: pagesForLimit(limit), capped by the client's maxPages guard,
+   * so a client-side filter that rarely matches can't page without bound. A
+   * `status:"error"` mid-list throws (as not_found when the error says the
+   * account doesn't exist).
    */
   async collect<T>(
     path: string,
@@ -168,12 +181,17 @@ export class TwitterApiClient {
     const out: T[] = [];
     let cursor = "";
     let pages = 0;
+    const pageBudget = pagesForLimit(limit, this.maxPages);
 
-    while (out.length < limit && pages < this.maxPages) {
+    while (out.length < limit && pages < pageBudget) {
       const body = await this.request(path, { ...baseParams, cursor });
       this.usage.pagesFetched++;
       if (this.isErrorStatus(body)) {
-        throw new TwitterApiError("provider_error", `TwitterAPI.io error: ${this.errorMessage(body)}`);
+        const message = this.errorMessage(body);
+        throw new TwitterApiError(
+          isAccountMissingMessage(message) ? "not_found" : "provider_error",
+          `TwitterAPI.io error: ${message}`
+        );
       }
 
       const rawItems = arrayFrom(body);

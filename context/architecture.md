@@ -20,7 +20,7 @@ Do not run deep analysis inside Next.js request/response handlers. API routes cr
 
 `apps/web` serves two surfaces from one Next.js app, split by route group:
 
-- `app/(agency)/` : the agency site at `/`, `/work`, `/work/[slug]`, `/pricing`, `/about`, `/contact`. Static, no DB, no auth, outside the auth middleware. Every agency page is prerendered and its clean-URL HTML is cached at the Cloudflare edge for a day (purged on every deploy; see DEPLOY.md); `/work` reads its `?style=` filter in the browser (`components/agency/work-filter.tsx`) so it stays static. Always dark (`data-theme="dark"` on its subtree). Content comes from typed data in `apps/web/lib/agency/` (`content.ts` for copy/pricing/contact, `work.ts` for projects, clients, testimonials, team); no CMS.
+- `app/(agency)/` : the agency site at `/`, `/work`, `/work/[slug]`, `/pricing`, `/about`, `/contact`, the service pages (`/launch-videos`, `/crypto-video-production`, `/ai-video-production`, Unit 55), `/guides` and `/guides/[slug]` (Unit 56) and `/free-video-idea` (Unit 57). Static, no auth, outside the auth middleware; the only DB use is the free video idea form, which posts to `/api/video-ideas` (table `VideoIdeaRequest`, admin queue `/admin/video-ideas`). Every agency page is prerendered and its clean-URL HTML is cached at the Cloudflare edge for a day (purged on every deploy; see DEPLOY.md); `/work` reads its `?style=` filter in the browser (`components/agency/work-filter.tsx`) so it stays static. Always dark (`data-theme="dark"` on its subtree). Content comes from typed data in `apps/web/lib/agency/` (`content.ts` for copy/pricing/contact, `work.ts` for projects, clients, testimonials, team); no CMS.
 - `app/(product)/` : the AppShell surface (light default + toggle): the Creator Fit tool under `/creator-fit/*`, `/admin/*`, `/privacy`, `/terms`. This layout is `force-dynamic` (per-request auth in the nav).
 - `app/deck/` : the brochure, built from the same `lib/agency` data, exported to PDF by `scripts/export-deck.mjs` (headless Chrome).
 - Unchanged at the root: `/api/*`, `/auth/callback` (so the Supabase redirect allowlist did not change).
@@ -434,8 +434,34 @@ denial-of-wallet exposure without new infrastructure (no Redis; matches the
 - **Stale-job sweep** — every 5 minutes (and at boot) the worker marks RUNNING
   jobs that started over 30 minutes ago FAILED with `analysis_stalled`
   (`apps/worker/src/stale-jobs.ts`), so a run orphaned by a crash or a lost
-  FAILED write gets a retry button instead of polling forever. QUEUED jobs are
-  never swept: they can legitimately wait behind others.
+  FAILED write gets a retry button instead of polling forever. QUEUED jobs
+  untouched for over an hour are re-enqueued, but only when pg-boss holds no
+  pending or active job for them (a lost enqueue or an exhausted delivery);
+  ones genuinely waiting behind others are left alone. Every `analysis.run`
+  is sent with `expireInSeconds: 7200`, so jobs queued behind the in-process
+  mutex no longer hit pg-boss's 15-minute default expiry (2026-12-08).
+- **Input errors are terminal and named (2026-12-08):** `kol_not_found`,
+  `kol_unanalyzable` (no posts, or only reposts) and `org_unresolvable`
+  (`packages/shared/src/analysis-errors.ts`) are never retried; the failed
+  screen names the handle and offers "Start a new analysis" instead of Retry.
+  Empty profiles AND timeline together still count as a retryable outage
+  (likely out of credits).
+- **DB writes around a run are retried** (`apps/worker/src/db-retry.ts`, 5
+  tries with backoff); a final failure is the retryable `storage_unavailable`,
+  and a run that finds an already-saved COMPLETED report just marks the job
+  COMPLETED instead of paying for the pipeline again.
+- **Paid-call and cache guards (2026-12-08):** every paginated twitterapi.io
+  call has a page budget of max(3, ceil(limit/20) x 3), capped at 200. The
+  provider cache never stores null; an empty profile timeline or probe is
+  kept 10 minutes at most (older empty rows read as a miss), while per-post
+  engagement lists, replies and followers keep the full TTL even when empty.
+  Only an explicit provider not-found yields `kol_not_found`; a null profile
+  with an empty timeline, or a profile that lists posts with an empty
+  timeline, is a retryable outage. Expired `ProviderCache` rows are
+  deleted by the worker at boot and every 6 hours. The analysis tier gate,
+  rate checks and create run in one transaction behind
+  `pg_advisory_xact_lock` on the owner and IP hash, so parallel submissions
+  cannot slip past the caps; manual retries are capped at 4 total attempts.
 - **Provider-safety signposting** — the worker logs a one-line startup warning
   when LIVE providers (`TWITTER_PROVIDER=twitterapi` / `LLM_PROVIDER=openai`) are
   active; `.env.example` documents all caps with a public-endpoint warning.

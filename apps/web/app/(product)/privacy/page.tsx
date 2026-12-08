@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 // a hosted document. Every claim below describes behaviour that exists in this
 // codebase; if the data flow changes, this page changes with it.
 
-const UPDATED = "22 July 2026";
+const UPDATED = "8 December 2026";
 const CONTACT_EMAIL = "tanmay@overlapx.com";
 
 export default function PrivacyPage() {
@@ -36,6 +36,10 @@ export default function PrivacyPage() {
           for a given brand. You give it two public handles and optional context
           about your product; it reads publicly available posts and engagement,
           and returns a fit report. You can use it without an account.
+        </p>
+        <p>
+          OverlapX is also a video studio. The rest of the site describes our
+          work and lets you book a call or request a free video idea.
         </p>
       </LegalSection>
 
@@ -60,6 +64,18 @@ export default function PrivacyPage() {
               or ask to be notified when a report is ready, we store what you
               enter: an email address, a Telegram handle, an X handle, or a
               short note.
+            </>,
+            <>
+              <LegalTerm>Free video idea requests.</LegalTerm> If you ask for a
+              free video idea, we store what you enter: what you are launching,
+              a budget range, an optional style and links, and either your work
+              email or your X handle, so we can send the idea to you.
+            </>,
+            <>
+              <LegalTerm>A keyed hash of your IP address.</LegalTerm> Stored
+              with analyses and free video idea requests, and used only to
+              apply usage limits and stop abuse. It is a one-way hash under a
+              server-only key, not your IP address itself.
             </>,
             <>
               <LegalTerm>A browser identifier.</LegalTerm> When you run an
@@ -93,7 +109,7 @@ export default function PrivacyPage() {
             "To run the analyses you request and show you the resulting reports.",
             "To keep your report history available across your devices when you sign in.",
             "To apply usage limits and prevent abuse of a service that costs real money per analysis.",
-            "To reply to you when you have asked us to: a curated report, an allowance request, or a ready notification.",
+            "To reply to you when you have asked us to: a curated report, an allowance request, a ready notification, or a free video idea (by email, or as an X direct message from @tanmayJain5114).",
             "To operate, debug, and secure the service.",
           ]}
         />
@@ -149,6 +165,15 @@ export default function PrivacyPage() {
               on.
             </>,
             <>
+              <LegalTerm>Cloudflare</LegalTerm>: sits in front of the site to
+              serve it quickly and protect it, so it handles every request.
+            </>,
+            <>
+              <LegalTerm>Calendly</LegalTerm>: the call booking on our contact
+              page is an embedded Calendly scheduler. What you enter there goes
+              to Calendly under its own privacy policy.
+            </>,
+            <>
               <LegalTerm>Telegram</LegalTerm>: used to alert the operator to
               new requests, and to deliver a curated report if you asked for one
               that way.
@@ -166,7 +191,8 @@ export default function PrivacyPage() {
           We use cookies that are strictly necessary to run the service: a
           session cookie once you sign in, and the anonymous browser identifier
           described above. We use no advertising cookies and no third-party
-          analytics or tracking cookies.
+          analytics or tracking cookies. The embedded Calendly scheduler on the
+          contact page may set its own cookies when you use it.
         </p>
       </LegalSection>
 

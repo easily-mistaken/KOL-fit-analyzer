@@ -50,7 +50,7 @@ export function ServicePage({ service }: { service: Service }) {
         <SectionHeading
           eyebrow="The work"
           title="Made by OverlapX."
-          lead="Each project opens with its brief, the full video and what it did once it hit the feed."
+          lead="Each project opens with its brief and the full video, with public results where the post is public."
           action={<GhostLink href="/work">All work</GhostLink>}
         />
         <WorkGrid projects={serviceProjects(service)} />

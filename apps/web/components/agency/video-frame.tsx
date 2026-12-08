@@ -30,6 +30,7 @@ export function VideoFrame({
   fit = "cover",
   fill = false,
   priority = false,
+  label,
 }: {
   video: ProjectVideo | null;
   category: WorkCategory;
@@ -45,6 +46,8 @@ export function VideoFrame({
   /** The page's first visible video: fetch its poster first, since that
    *  poster is what phones paint as the page's main content (LCP). */
   priority?: boolean;
+  /** Accessible name for the full player (project pages). Loops are decorative. */
+  label?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   // Loops are small on screen, so they get the small poster; the project
@@ -55,6 +58,8 @@ export function VideoFrame({
   useEffect(() => {
     const el = ref.current;
     if (!el || controls) return;
+    // Readers who ask for reduced motion get the still poster, not a loop.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) el.play().catch(() => {});
@@ -82,6 +87,8 @@ export function VideoFrame({
           loop={!controls}
           playsInline
           controls={controls}
+          aria-label={controls ? label : undefined}
+          aria-hidden={controls ? undefined : true}
           // Loops fetch nothing until the observer above calls play(); the
           // poster holds the frame. A page of them would otherwise open one
           // request each at load and starve the scripts and fonts.

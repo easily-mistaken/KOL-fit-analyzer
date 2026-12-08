@@ -5,10 +5,9 @@
 // agency site and the /deck brochure alike. Adding a project = appending to
 // PROJECTS; nothing else changes.
 //
-// Until the user's assets arrive (~/overlapx-assets), PROJECTS is empty and the
-// site renders PREVIEW_SLOTS instead: unattributed placeholders with no client
-// name, no metrics and no detail page. Never put an invented client or number
-// in this file.
+// If PROJECTS were ever empty, the site would render PREVIEW_SLOTS instead:
+// unattributed placeholders with no client name, no metrics and no detail
+// page. Never put an invented client or number in this file.
 // ============================================================================
 
 export const WORK_CATEGORIES = [

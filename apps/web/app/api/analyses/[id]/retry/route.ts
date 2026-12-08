@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { err, ok, type ApiResponse } from "@kol-fit/shared";
+import { err, isInputErrorCode, ok, type ApiResponse } from "@kol-fit/shared";
 import { prisma } from "@kol-fit/db";
 import { enqueueAnalysisRun } from "@kol-fit/queue";
 
 import { isAdminRequest } from "@/lib/admin/auth";
+import { getClientIpHash } from "@/lib/client-ip";
 import { getOwnerId } from "@/lib/owner";
 import { checkAnalysisRateLimit } from "@/lib/rate-limit";
 
@@ -15,7 +16,11 @@ import { checkAnalysisRateLimit } from "@/lib/rate-limit";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_TOTAL_ATTEMPTS = 10;
+// Paid runs per analysis are bounded by this plus the worker's automatic
+// budget: a manual retry is allowed only while attempts < 4, and each manual
+// retry gets up to ANALYSIS_MAX_ATTEMPTS automatic tries of its own (counted
+// from the attempts at retry time, passed as attemptBase).
+const MAX_TOTAL_ATTEMPTS = 4;
 
 function json<T>(body: ApiResponse<T>, status: number): NextResponse {
   return NextResponse.json(body, { status });
@@ -43,6 +48,17 @@ export async function POST(
     if (request.job.status !== "FAILED") {
       return json(err("conflict", "Only failed analyses can be retried."), 409);
     }
+    // A typo'd handle or a creator with nothing to measure fails the same way
+    // every time; re-running would only re-spend. Point at a new analysis.
+    if (isInputErrorCode(request.job.errorCode)) {
+      return json(
+        err(
+          "conflict",
+          "Retrying won't change this result. Check the handles and start a new analysis."
+        ),
+        409
+      );
+    }
     if (request.job.attempts >= MAX_TOTAL_ATTEMPTS) {
       return json(
         err("rate_limited", "This analysis has been retried too many times."),
@@ -51,7 +67,10 @@ export async function POST(
     }
     // Daily abuse caps still apply — a retry re-spends provider calls.
     if (request.ownerId) {
-      const decision = await checkAnalysisRateLimit(request.ownerId);
+      const decision = await checkAnalysisRateLimit(
+        request.ownerId,
+        await getClientIpHash()
+      );
       if (!decision.allowed) {
         return json(err("rate_limited", decision.message), 429);
       }
@@ -79,6 +98,9 @@ export async function POST(
       const pgBossJobId = await enqueueAnalysisRun({
         requestId: request.id,
         jobId: request.job.id,
+        // Fresh automatic retry budget for this human retry: the worker counts
+        // only attempts above this number.
+        attemptBase: request.job.attempts,
       });
       // Best-effort bookkeeping (mirrors the create route).
       await prisma.analysisJob

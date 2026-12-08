@@ -31,7 +31,7 @@ const STYLE_WORDS = [
 
 export function StyleMarquee() {
   return (
-    <div className="overflow-hidden border-y border-default py-5" aria-label="Video styles">
+    <div className="overflow-hidden border-y border-default py-5" role="marquee" aria-label="Video styles">
       <div className="marquee-track flex w-max">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
