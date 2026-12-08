@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, CheckCircle2, Mail, Plus } from "lucide-react";
 
 import {
+  COMPANY_EMAIL_MESSAGE,
   IDEA_BUDGETS,
-  IDEA_CONTACT_CHANNELS,
   IDEA_STYLES,
+  IDEA_X_SENDER,
+  isCompanyEmail,
   type IdeaContactChannel,
   type IdeaSource,
 } from "@kol-fit/shared/video-idea-options";
@@ -15,48 +17,106 @@ import { LAUNCH_GALLERY } from "@/lib/agency/content";
 import { cn } from "@/lib/utils";
 
 const FIELD =
-  "h-12 w-full min-w-0 rounded-xl border border-strong bg-base px-4 text-[16px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-accent-primary disabled:opacity-60";
-const LABEL = "text-sm font-medium text-foreground";
-const PILL =
-  "inline-flex min-h-11 items-center rounded-full border border-strong px-4 text-sm text-secondary-foreground transition-colors hover:text-foreground peer-checked:border-accent-primary peer-checked:bg-accent-primary/15 peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring";
+  "w-full min-w-0 rounded-xl border border-strong bg-base px-4 text-[16px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/25 disabled:opacity-60";
+const BRIEF_MAX = 300;
 
-const PLACEHOLDER: Record<IdeaContactChannel, string> = {
-  email: "you@company.com",
-  x: "@yourname",
-  telegram: "@yourname",
-};
-
-function Optional() {
-  return <span className="font-normal text-muted-foreground"> (optional)</span>;
+/** The X logo (lucide has none). */
+function XLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
 }
 
-/** One choice as pills: native radios, so it is keyboard and form friendly. */
-function Pills({ name, options, onPick }: { name: string; options: Record<string, string>; onPick?: () => void }) {
+/** A numbered question: "01  What are you launching?" */
+function Step({
+  n,
+  label,
+  hint,
+  htmlFor,
+  children,
+}: {
+  n: string;
+  label: ReactNode;
+  hint?: ReactNode;
+  htmlFor?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {Object.entries(options).map(([value, label]) => (
-        <label key={value} className="cursor-pointer">
+    <div className="grid gap-3">
+      <div className="flex items-baseline gap-3">
+        <span className="font-mono text-xs text-accent-ink" aria-hidden>
+          {n}
+        </span>
+        {htmlFor ? (
+          <label htmlFor={htmlFor} className="text-[15px] font-medium text-foreground">
+            {label}
+          </label>
+        ) : (
+          <span className="text-[15px] font-medium text-foreground">{label}</span>
+        )}
+      </div>
+      {children}
+      {hint ? <div className="text-sm leading-relaxed text-muted-foreground">{hint}</div> : null}
+    </div>
+  );
+}
+
+/** One choice as pills: native radios (keyboard and form friendly), with a check on the picked one. */
+function Pills({
+  name,
+  label,
+  options,
+  onPick,
+}: {
+  name: string;
+  label: string;
+  options: Record<string, string>;
+  onPick?: () => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+      {Object.entries(options).map(([value, text]) => (
+        <label key={value} className="group cursor-pointer">
           <input type="radio" name={name} value={value} onChange={onPick} className="peer sr-only" />
-          <span className={PILL}>{label}</span>
+          <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-strong px-4 text-sm text-secondary-foreground transition-colors hover:border-foreground/40 hover:text-foreground peer-checked:border-accent-primary peer-checked:bg-accent-primary peer-checked:font-medium peer-checked:text-accent-contrast peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface">
+            <Check className="hidden h-3.5 w-3.5 group-has-checked:block" aria-hidden />
+            {text}
+          </span>
         </label>
       ))}
     </div>
   );
 }
 
-type State = { kind: "idle" } | { kind: "sending" } | { kind: "error"; message: string } | { kind: "done"; contact: string };
+const CHANNELS: { id: IdeaContactChannel; label: string; icon: ReactNode }[] = [
+  { id: "email", label: "Work email", icon: <Mail className="h-4 w-4" aria-hidden /> },
+  { id: "x", label: "X DM", icon: <XLogo className="h-3.5 w-3.5" /> },
+];
+
+type State =
+  | { kind: "idle" }
+  | { kind: "sending" }
+  | { kind: "error"; message: string }
+  | { kind: "done"; contact: string; channel: IdeaContactChannel };
 
 /**
  * "Get a free video idea" (Unit 57), the same questions as the form on
- * launchgallery.video: what you are launching, a budget range, where to send
- * the idea, plus optional style and links. Posts to /api/video-ideas.
+ * launchgallery.video: what you are launching, a budget range and where to
+ * send the idea, plus optional style and links. The idea goes to a company
+ * email, or as an X DM from the founder's account (IDEA_X_SENDER). Posts to
+ * /api/video-ideas, which re-checks everything.
  */
 export function VideoIdeaForm({ source }: { source: IdeaSource }) {
   const uid = useId();
   const [channel, setChannel] = useState<IdeaContactChannel>("email");
   const [state, setState] = useState<State>({ kind: "idle" });
+  const [briefLength, setBriefLength] = useState(0);
   const [budgetMissing, setBudgetMissing] = useState(false);
-  const budgetRef = useRef<HTMLFieldSetElement>(null);
+  const [contactError, setContactError] = useState<string | null>(null);
+  const budgetRef = useRef<HTMLDivElement>(null);
+  const contactRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const sending = state.kind === "sending";
 
@@ -78,17 +138,22 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
       budgetRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
       return;
     }
-    const body = Object.fromEntries(form.entries());
+    const contact = String(form.get("contactValue") ?? "").trim();
+    if (channel === "email" && contact.includes("@") && !isCompanyEmail(contact)) {
+      setContactError(COMPANY_EMAIL_MESSAGE);
+      contactRef.current?.focus();
+      return;
+    }
     setState({ kind: "sending" });
     try {
       const res = await fetch("/api/video-ideas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body, contactChannel: channel, source }),
+        body: JSON.stringify({ ...Object.fromEntries(form.entries()), contactChannel: channel, source }),
       });
       const json = await res.json().catch(() => null);
       if (res.ok && json?.ok) {
-        setState({ kind: "done", contact: json.data.contact || "you" });
+        setState({ kind: "done", contact: json.data.contact || "you", channel });
       } else {
         setState({ kind: "error", message: json?.error?.message ?? "Could not send that. Please try again." });
       }
@@ -99,13 +164,37 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
 
   if (state.kind === "done") {
     return (
-      <div ref={doneRef} tabIndex={-1} className="scroll-mt-24 rounded-3xl border border-default bg-surface p-6 outline-none sm:p-8" role="status">
+      <div
+        ref={doneRef}
+        tabIndex={-1}
+        role="status"
+        className="scroll-mt-24 rounded-3xl border border-default bg-surface p-6 outline-none sm:p-8"
+      >
         <CheckCircle2 className="h-9 w-9 text-accent-ink" aria-hidden />
         <h3 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">Thanks, we got it.</h3>
-        <p className="mt-2 leading-relaxed text-secondary-foreground">
-          We&apos;ll send your free video idea to <span className="font-medium text-foreground">{state.contact}</span>.
-        </p>
-        <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">While you wait</p>
+        {state.channel === "x" ? (
+          <>
+            <p className="mt-2 leading-relaxed text-secondary-foreground">
+              Tanmay will DM your free video idea to <span className="font-medium text-foreground">{state.contact}</span>{" "}
+              from <span className="font-medium text-foreground">@{IDEA_X_SENDER.handle}</span>. If your DMs are closed,
+              follow him or message him first so it can reach you.
+            </p>
+            <a
+              href={IDEA_X_SENDER.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-strong px-5 text-sm font-medium text-foreground transition-colors hover:bg-elevated"
+            >
+              <XLogo className="h-3.5 w-3.5" /> Open @{IDEA_X_SENDER.handle}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </>
+        ) : (
+          <p className="mt-2 leading-relaxed text-secondary-foreground">
+            We&apos;ll email your free video idea to <span className="font-medium text-foreground">{state.contact}</span>.
+          </p>
+        )}
+        <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">While you wait</p>
         <ul className="mt-3 grid gap-3">
           <li>
             <a
@@ -140,128 +229,212 @@ export function VideoIdeaForm({ source }: { source: IdeaSource }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6 rounded-3xl border border-default bg-surface p-6 sm:p-8" noValidate={false}>
-      <div className="grid gap-2">
-        <label htmlFor={`${uid}-brief`} className={LABEL}>
-          What are you launching?
-        </label>
-        <input
-          id={`${uid}-brief`}
-          name="brief"
-          required
-          minLength={3}
-          maxLength={300}
-          autoComplete="off"
-          placeholder="e.g. Our wallet's new swap feature"
-          disabled={sending}
-          className={FIELD}
-        />
+    <form
+      onSubmit={onSubmit}
+      className="relative overflow-hidden rounded-3xl border border-default bg-surface shadow-[0_24px_80px_-32px_rgba(0,0,0,0.6)]"
+    >
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-primary/70 to-transparent" />
+      <div className="flex items-center justify-between gap-4 border-b border-default px-6 py-4 sm:px-8">
+        <p className="text-sm font-medium text-foreground">Your free video idea</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">About 1 minute</p>
       </div>
 
-      <fieldset ref={budgetRef} className="grid scroll-mt-24 gap-3" disabled={sending} aria-describedby={budgetMissing ? `${uid}-budget-error` : undefined}>
-        <legend className={cn(LABEL, "mb-3")}>Your budget</legend>
-        <Pills name="budget" options={IDEA_BUDGETS} onPick={() => setBudgetMissing(false)} />
-        {budgetMissing ? (
-          <p id={`${uid}-budget-error`} role="alert" className="text-sm text-accent-ink">
-            Pick a budget range.
-          </p>
-        ) : null}
-      </fieldset>
+      <div className="space-y-8 px-6 py-7 sm:px-8 sm:py-8">
+        <Step
+          n="01"
+          label="What are you launching?"
+          htmlFor={`${uid}-brief`}
+          hint={
+            <span className="flex justify-between gap-4">
+              <span>A product, a feature, a token, an event. One line is enough.</span>
+              <span className="shrink-0 tabular-nums" aria-hidden>
+                {briefLength}/{BRIEF_MAX}
+              </span>
+            </span>
+          }
+        >
+          <textarea
+            id={`${uid}-brief`}
+            name="brief"
+            required
+            minLength={3}
+            maxLength={BRIEF_MAX}
+            rows={3}
+            autoComplete="off"
+            placeholder="e.g. Our wallet's new swap feature, live next Tuesday"
+            disabled={sending}
+            onChange={(e) => setBriefLength(e.target.value.length)}
+            className={cn(FIELD, "resize-none py-3 leading-relaxed")}
+          />
+        </Step>
 
-      <fieldset className="grid gap-3" disabled={sending}>
-        <legend className={cn(LABEL, "mb-3")}>
-          Video style
-          <Optional />
-        </legend>
-        <Pills name="style" options={IDEA_STYLES} />
-      </fieldset>
+        <div ref={budgetRef} className="scroll-mt-24">
+          <Step n="02" label="Your budget">
+            <Pills name="budget" label="Your budget" options={IDEA_BUDGETS} onPick={() => setBudgetMissing(false)} />
+            {budgetMissing ? (
+              <p role="alert" className="text-sm font-medium text-accent-ink">
+                Pick a budget range.
+              </p>
+            ) : null}
+          </Step>
+        </div>
 
-      <fieldset className="grid gap-3" disabled={sending}>
-        <legend className={cn(LABEL, "mb-3")}>Where should we send it?</legend>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="inline-flex shrink-0 self-start rounded-xl border border-strong p-1" role="group" aria-label="Contact method">
-            {(Object.keys(IDEA_CONTACT_CHANNELS) as IdeaContactChannel[]).map((c) => (
+        <Step
+          n="03"
+          label={
+            <>
+              Video style <span className="font-normal text-muted-foreground">(optional)</span>
+            </>
+          }
+        >
+          <Pills name="style" label="Video style" options={IDEA_STYLES} />
+        </Step>
+
+        <Step
+          n="04"
+          label="Where should we send it?"
+          htmlFor={`${uid}-contact`}
+          hint={
+            contactError ? null : channel === "email" ? (
+              "Use your company email. Personal addresses like Gmail or Yahoo aren't accepted."
+            ) : (
+              <>
+                Tanmay will DM you from{" "}
+                <a
+                  href={IDEA_X_SENDER.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline decoration-accent-primary underline-offset-4"
+                >
+                  @{IDEA_X_SENDER.handle}
+                </a>
+                . Keep your DMs open, or follow him first.
+              </>
+            )
+          }
+        >
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-strong p-1" role="group" aria-label="Send it by">
+            {CHANNELS.map((c) => (
               <button
-                key={c}
+                key={c.id}
                 type="button"
-                aria-pressed={channel === c}
-                onClick={() => setChannel(c)}
+                aria-pressed={channel === c.id}
+                onClick={() => {
+                  setChannel(c.id);
+                  setContactError(null);
+                }}
                 className={cn(
-                  "inline-flex h-10 min-w-11 items-center justify-center rounded-lg px-3.5 text-sm font-medium text-secondary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  channel === c && "bg-accent-primary/15 text-foreground"
+                  "inline-flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium text-secondary-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  channel === c.id && "bg-elevated text-foreground shadow-sm"
                 )}
               >
-                {IDEA_CONTACT_CHANNELS[c]}
+                {c.icon}
+                {c.label}
               </button>
             ))}
           </div>
-          <input
-            key={channel}
-            name="contactValue"
-            aria-label={`Your ${IDEA_CONTACT_CHANNELS[channel]}`}
-            type={channel === "email" ? "email" : "text"}
-            inputMode={channel === "email" ? "email" : "text"}
-            autoComplete={channel === "email" ? "email" : "off"}
-            required
-            placeholder={PLACEHOLDER[channel]}
-            className={cn(FIELD, "sm:flex-1")}
-          />
-        </div>
-      </fieldset>
-
-      <details className="group">
-        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-secondary-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-          <Plus className="h-4 w-4 shrink-0 transition-transform group-open:rotate-45" aria-hidden />
-          <span>
-            Add your product or a video you like
-            <Optional />
-          </span>
-        </summary>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-2">
-            <label htmlFor={`${uid}-product`} className={LABEL}>
-              Product link
-            </label>
-            <input id={`${uid}-product`} name="productUrl" inputMode="url" maxLength={500} placeholder="yourproduct.com" disabled={sending} className={FIELD} />
-          </div>
-          <div className="grid gap-2">
-            <label htmlFor={`${uid}-reference`} className={LABEL}>
-              A video you like
-            </label>
+          <div className="relative">
+            {channel === "x" ? (
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden>
+                @
+              </span>
+            ) : null}
             <input
-              id={`${uid}-reference`}
-              name="referenceUrl"
-              inputMode="url"
-              maxLength={500}
-              placeholder="Link from X, YouTube or Launch Gallery"
+              ref={contactRef}
+              key={channel}
+              id={`${uid}-contact`}
+              name="contactValue"
+              type={channel === "email" ? "email" : "text"}
+              inputMode={channel === "email" ? "email" : "text"}
+              autoComplete={channel === "email" ? "email" : "off"}
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              placeholder={channel === "email" ? "you@yourcompany.com" : "yourhandle"}
+              aria-invalid={contactError ? true : undefined}
+              aria-describedby={contactError ? `${uid}-contact-error` : undefined}
+              onChange={() => setContactError(null)}
               disabled={sending}
-              className={FIELD}
+              className={cn(FIELD, "h-12", channel === "x" && "pl-8", contactError && "border-accent-ink")}
             />
           </div>
-        </div>
-      </details>
+          {contactError ? (
+            <p id={`${uid}-contact-error`} role="alert" className="text-sm font-medium text-accent-ink">
+              {contactError}
+            </p>
+          ) : null}
+        </Step>
 
-      {/* Honeypot: hidden from people, tempting for bots. */}
-      <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
-        <label htmlFor={`${uid}-hp`}>Leave this field empty</label>
-        <input id={`${uid}-hp`} name="hp_note" type="text" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" />
+        <details className="group/links">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-secondary-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+            <Plus className="h-4 w-4 shrink-0 transition-transform group-open/links:rotate-45" aria-hidden />
+            <span>
+              Add your product or a video you like <span className="text-muted-foreground">(optional)</span>
+            </span>
+          </summary>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <label htmlFor={`${uid}-product`} className="text-sm font-medium text-foreground">
+                Product link
+              </label>
+              <input
+                id={`${uid}-product`}
+                name="productUrl"
+                inputMode="url"
+                maxLength={500}
+                placeholder="yourproduct.com"
+                disabled={sending}
+                className={cn(FIELD, "h-12")}
+              />
+            </div>
+            <div className="grid gap-2">
+              <label htmlFor={`${uid}-reference`} className="text-sm font-medium text-foreground">
+                A video you like
+              </label>
+              <input
+                id={`${uid}-reference`}
+                name="referenceUrl"
+                inputMode="url"
+                maxLength={500}
+                placeholder="From X, YouTube or Launch Gallery"
+                disabled={sending}
+                className={cn(FIELD, "h-12")}
+              />
+            </div>
+          </div>
+        </details>
+
+        {/* Honeypot: hidden from people, tempting for bots. */}
+        <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
+          <label htmlFor={`${uid}-hp`}>Leave this field empty</label>
+          <input id={`${uid}-hp`} name="hp_note" type="text" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" />
+        </div>
+
+        {state.kind === "error" ? (
+          <p role="alert" className="rounded-xl border border-accent-ink/40 bg-base px-4 py-3 text-sm text-foreground">
+            {state.message}
+          </p>
+        ) : null}
       </div>
 
-      {state.kind === "error" ? (
-        <p role="alert" className="rounded-xl border border-strong bg-base px-4 py-3 text-sm text-foreground">
-          {state.message}
-        </p>
-      ) : null}
-
-      <button
-        type="submit"
-        disabled={sending}
-        className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-accent-primary px-7 text-[15px] font-medium text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-base disabled:opacity-70 sm:w-auto"
-      >
-        {sending ? "Sending…" : "Get my free video idea"}
-        {sending ? null : <ArrowRight className="h-4 w-4" aria-hidden />}
-      </button>
-      <p className="text-xs text-muted-foreground">Free, no call needed. We only use your contact to send the idea.</p>
+      <div className="flex flex-col gap-4 border-t border-default px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-secondary-foreground">
+          {["Free", "No call needed", "No spam"].map((t) => (
+            <li key={t} className="inline-flex items-center gap-1.5">
+              <Check className="h-3.5 w-3.5 text-accent-ink" aria-hidden />
+              {t}
+            </li>
+          ))}
+        </ul>
+        <button
+          type="submit"
+          disabled={sending}
+          className="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-full bg-accent-primary px-7 text-[15px] font-medium text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-base disabled:opacity-70"
+        >
+          {sending ? "Sending…" : "Get my free video idea"}
+          {sending ? null : <ArrowRight className="h-4 w-4" aria-hidden />}
+        </button>
+      </div>
     </form>
   );
 }

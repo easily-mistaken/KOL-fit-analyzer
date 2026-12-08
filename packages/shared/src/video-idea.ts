@@ -5,10 +5,12 @@ import { z } from "zod";
 // budget range, and where to send the idea. Options: video-idea-options.ts.
 
 import {
+  COMPANY_EMAIL_MESSAGE,
   IDEA_BUDGETS,
   IDEA_CONTACT_CHANNELS,
   IDEA_SOURCES,
   IDEA_STYLES,
+  isCompanyEmail,
 } from "./video-idea-options.js";
 
 export * from "./video-idea-options.js";
@@ -17,8 +19,6 @@ const keys = <T extends Record<string, string>>(o: T) => Object.keys(o) as [keyo
 
 const X_HANDLE = /^[A-Za-z0-9_]{1,15}$/;
 const X_HOSTS = /^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\//i;
-const TG_HANDLE = /^[A-Za-z][A-Za-z0-9_]{4,31}$/;
-const TG_HOSTS = /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\//i;
 
 /** "@name", "name" or a profile link to the bare handle, or null. */
 function handle(raw: string, pattern: RegExp, hosts: RegExp): string | null {
@@ -93,14 +93,12 @@ export const VideoIdeaInputSchema = z
       message = "Tell us where to send your idea.";
     } else if (d.contactChannel === "email") {
       const email = raw.toLowerCase();
-      if (z.email().safeParse(email).success) value = email;
-      else message = "Enter a valid email, like you@company.com.";
-    } else if (d.contactChannel === "x") {
+      if (!z.email().safeParse(email).success) message = "Enter a valid email, like you@company.com.";
+      else if (!isCompanyEmail(email)) message = COMPANY_EMAIL_MESSAGE;
+      else value = email;
+    } else {
       value = handle(raw, X_HANDLE, X_HOSTS);
       if (!value) message = "Enter your X handle, like @yourname.";
-    } else {
-      value = handle(raw, TG_HANDLE, TG_HOSTS);
-      if (!value) message = "Enter your Telegram username, like @yourname.";
     }
     if (!value) {
       ctx.addIssue({ code: "custom", path: ["contactValue"], message });

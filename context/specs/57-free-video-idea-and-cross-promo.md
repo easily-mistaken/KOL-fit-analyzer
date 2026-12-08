@@ -13,3 +13,7 @@ User request, 2026-11-21: highlight https://launchgallery.video/ more ("find ins
 ## Rules
 
 The budget picker shows the visitor's budget ranges (owner's request, mirroring Launch Gallery); it is not a price for OverlapX's work, which stays unpublished. No em or en dashes. Launch Gallery links stay followed with `rel="noopener"` only.
+
+## Change, 2026-12-08 (user)
+
+Telegram removed as a contact option. A visitor picks **work email** (company domains only: Gmail, Yahoo, Outlook, iCloud, Proton and other personal or throwaway mailboxes are rejected, client and server side, `isCompanyEmail` in `video-idea-options.ts`) or **X DM**, in which case the idea is DMed from the founder's own account @tanmayJain5114 (`IDEA_X_SENDER`). The form was redesigned: numbered steps, a textarea with a counter, filled pills with a check, an Email / X DM segmented control, trust row; the pitch gained a three-step "how it works" and a proof line naming only credited clients.

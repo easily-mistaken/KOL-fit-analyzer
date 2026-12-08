@@ -20,11 +20,38 @@ export const IDEA_STYLES = {
   unsure: "Not sure",
 } as const;
 
+// Telegram was dropped on 2026-12-08 (owner's call): ideas go out by work
+// email or as an X DM from the founder's own account. No rows used it.
 export const IDEA_CONTACT_CHANNELS = {
-  email: "Email",
+  email: "Work email",
   x: "X",
-  telegram: "Telegram",
 } as const;
+
+/** The X account that DMs ideas to people who pick X (the founder's own). */
+export const IDEA_X_SENDER = { handle: "tanmayJain5114", url: "https://x.com/tanmayJain5114" } as const;
+
+// Personal and throwaway mailboxes. The form asks for a company email so the
+// idea reaches a team, not a burner inbox. Families with many country domains
+// (yahoo.co.uk, hotmail.fr, ...) are matched on their name label.
+const FREE_EMAIL_DOMAINS = new Set([
+  "gmail.com", "googlemail.com", "ymail.com", "rocketmail.com", "msn.com", "icloud.com", "me.com", "mac.com",
+  "aol.com", "proton.me", "protonmail.com", "protonmail.ch", "pm.me", "tutanota.com", "tutanota.de", "tuta.io",
+  "tuta.com", "web.de", "mail.com", "email.com", "ya.ru", "mail.ru", "inbox.ru", "bk.ru", "list.ru", "zoho.com",
+  "zohomail.com", "qq.com", "163.com", "126.com", "sina.com", "rediffmail.com", "hey.com", "fastmail.com",
+  "fastmail.fm", "duck.com", "hushmail.com", "mailinator.com", "guerrillamail.com", "sharklasers.com",
+  "yopmail.com", "10minutemail.com", "temp-mail.org", "tempmail.com", "dispostable.com", "trashmail.com",
+]);
+const FREE_EMAIL_FAMILIES = new Set(["gmail", "yahoo", "hotmail", "outlook", "live", "gmx", "yandex", "aim"]);
+
+/** False for Gmail, Yahoo, Outlook, iCloud, Proton and other personal or throwaway mailboxes. */
+export function isCompanyEmail(email: string): boolean {
+  const domain = email.trim().toLowerCase().split("@")[1] ?? "";
+  if (!domain.includes(".")) return false;
+  if (FREE_EMAIL_DOMAINS.has(domain)) return false;
+  return !FREE_EMAIL_FAMILIES.has(domain.split(".")[0]);
+}
+
+export const COMPANY_EMAIL_MESSAGE = "Please use your company email. Personal addresses like Gmail or Yahoo aren't accepted.";
 
 /** Where on the site the form was sent from. */
 export const IDEA_SOURCES = ["free_idea_page", "home"] as const;
@@ -35,7 +62,7 @@ export type IdeaContactChannel = keyof typeof IDEA_CONTACT_CHANNELS;
 export type IdeaSource = (typeof IDEA_SOURCES)[number];
 
 /** How the contact reads to a person: "you@x.com", "@name on X". */
-export function ideaContactLabel(channel: IdeaContactChannel, value: string): string {
+export function ideaContactLabel(channel: string, value: string): string {
   if (channel === "email") return value;
-  return `@${value} on ${IDEA_CONTACT_CHANNELS[channel]}`;
+  return `@${value} on ${channel === "x" ? "X" : channel}`;
 }

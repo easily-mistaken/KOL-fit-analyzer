@@ -5,9 +5,20 @@ import type { IdeaSource } from "@kol-fit/shared/video-idea-options";
 import { Eyebrow, Section } from "@/components/agency/section";
 import { VideoIdeaForm } from "@/components/agency/video-idea-form";
 import { LAUNCH_GALLERY } from "@/lib/agency/content";
+import { PROJECTS } from "@/lib/agency/work";
 
 // Its own module (not blocks.tsx) so only the pages that show the form load
 // its client code.
+
+const HOW = [
+  { title: "Tell us what you're launching", body: "One line, your budget and where to reach you. About a minute." },
+  { title: "We shape an idea for X", body: "A video idea built for your launch and for how the X timeline is watched." },
+  { title: "You get it by email or DM", body: "To your work email, or as an X DM from Tanmay, the founder." },
+] as const;
+
+// Credited clients only (work.ts), so the proof line never names a brand the
+// portfolio does not.
+const PROOF_CLIENTS = [...new Set(PROJECTS.map((p) => p.client).filter((c): c is string => Boolean(c)))].slice(0, 4);
 
 /**
  * "Get a free video idea" (Unit 57): the pitch beside the form. The form is
@@ -34,7 +45,23 @@ export function FreeIdeaSection({
         </Heading>
         <p className="mt-5 max-w-md text-base leading-relaxed text-pretty text-secondary-foreground sm:text-lg">
           Tell us what you&apos;re launching and your budget, and we&apos;ll send you a video idea for your X launch,
-          free. No call needed, and it takes about 20 seconds.
+          free. No call needed.
+        </p>
+        <ol className="mt-8 grid max-w-md gap-4">
+          {HOW.map((step, i) => (
+            <li key={step.title} className="flex gap-4">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-strong font-mono text-xs text-accent-ink">
+                {i + 1}
+              </span>
+              <span className="pt-1">
+                <span className="block font-medium text-foreground">{step.title}</span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-secondary-foreground">{step.body}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-8 max-w-md text-sm leading-relaxed text-muted-foreground">
+          From the studio behind launch videos for {PROOF_CLIENTS.slice(0, -1).join(", ")} and {PROOF_CLIENTS.at(-1)}.
         </p>
         {crossLinks ? (
           <ul className="mt-8 grid max-w-md gap-3">
