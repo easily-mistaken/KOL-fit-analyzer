@@ -3,7 +3,9 @@
 # after every `systemctl restart overlapx` (DEPLOY.md, "Redeploying").
 #
 # Why: a Cloudflare Cache Rule caches the agency HTML (/, /work, /work/*,
-# /about, /pricing, /contact, /deck; clean URLs only) for a day. A rebuild
+# /about, /pricing, /contact, /deck, the three service pages, /guides,
+# /guides/*, /free-video-idea; clean URLs only) for a day. Add any new public
+# page to that rule (Cloudflare dashboard, Caching > Cache Rules). A rebuild
 # deletes the old /_next/static chunks, so stale cached HTML would point at
 # files that no longer exist.
 #
