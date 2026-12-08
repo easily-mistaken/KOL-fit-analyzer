@@ -266,7 +266,10 @@ export async function POST(req: Request): Promise<Response> {
             orgHandle: input.orgHandle,
             kolHandle: input.kolHandle,
             email: user?.email ?? null,
-          })
+          }),
+          // A first run is activity, not a lead: Telegram only, so the
+          // operator's inbox is kept for people who asked for something.
+          { email: false }
         );
       } catch {
         /* swallow: an alert must never affect the analysis it reports on */

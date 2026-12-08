@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 // OverlapX publishes automated judgements about real people's public accounts,
 // and users spend real money on the strength of them.
 
-const UPDATED = "22 July 2026";
+const UPDATED = "8 December 2026";
 const CONTACT_EMAIL = "tanmay@overlapx.com";
 
 export default function TermsPage() {
@@ -103,7 +103,7 @@ export default function TermsPage() {
       <LegalSection title="Curated reports">
         <p>
           You can request a hand-curated report, which a person reviews and
-          sends back over Telegram or email. Turnaround is a best effort, not a
+          sends back as an X DM or by email. Turnaround is a best effort, not a
           guarantee. These are free today. If that ever changes, the price will
           be shown before you commit to anything, and these terms will be
           updated.

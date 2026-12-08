@@ -479,7 +479,7 @@ export function AnalysisForm() {
               <p className="mt-1 text-secondary-foreground">
                 {upgradeTier
                   ? `Want to keep going? Unlock ${upgradeTier}: just leave a way to reach you for a bit of feedback and we'll approve it. Or get a hand-curated report from an analyst.`
-                  : "For a deeper look, request a hand-curated report from an analyst, delivered to your Telegram within a day."}
+                  : "For a deeper look, request a hand-curated report from an analyst, sent by X DM or email within a day."}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {upgradeTier && (
@@ -499,7 +499,7 @@ export function AnalysisForm() {
             <a href="/creator-fit/detailed" className="text-accent-ink underline-offset-2 hover:underline">
               Request a curated detailed report
             </a>
-            , delivered to your Telegram by an analyst.
+            , sent by X DM or email by an analyst.
           </p>
 
           <div className="flex items-center justify-end gap-3">

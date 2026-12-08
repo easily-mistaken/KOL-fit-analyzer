@@ -357,11 +357,17 @@ model DetailedReportRequest {
   orgHandle         String?
   kolHandle         String?
 
-  telegram String
-  xHandle  String
-  // Email for follow-up when the requester isn't signed in; for signed-in
-  // users the account email is copied here at create time (Unit 36.1).
-  email    String?
+  // Only on requests from before 2026-12-08, when the report went to Telegram.
+  telegram   String?
+  xHandle    String
+  // "x" (DM from the founder's account) or "email"; null on old Telegram rows.
+  deliverVia String?
+  // X delivery only: whether the handle followed the founder's account when
+  // sent (required, checked via TwitterAPI.io). Null = could not be checked.
+  xFollows   Boolean?
+  // The company email the report goes to ("email" delivery); otherwise the
+  // signed-in account's email or what the requester typed, for follow-up.
+  email      String?
   note     String?
 
   status      DetailedRequestStatus @default(NEW)
@@ -394,7 +400,10 @@ model LimitRaiseRequest {
 
   // Review-contact channels — at least one is present (enforced at the route).
   // "Other" is a free-form channel name + value (Discord, WhatsApp, a phone…).
+  // contactTelegram is only on requests from before 2026-12-08; new ones
+  // give an X handle instead (owner: no Telegram for leads).
   contactTelegram   String?
+  contactX          String?
   contactEmail      String?
   contactOtherLabel String?
   contactOtherValue String?

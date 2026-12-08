@@ -41,6 +41,19 @@ function Contacts({ r }: { r: AdminLimitRaiseRow }) {
       </a>
     );
   }
+  if (r.contactX) {
+    items.push(
+      <a
+        key="x"
+        href={`https://x.com/${r.contactX}`}
+        target="_blank"
+        rel="noreferrer"
+        className="text-accent-ink hover:underline"
+      >
+        X @{r.contactX}
+      </a>
+    );
+  }
   if (r.contactEmail) {
     items.push(
       <a key="em" href={`mailto:${r.contactEmail}`} className="text-accent-ink hover:underline">

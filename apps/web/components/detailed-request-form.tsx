@@ -5,7 +5,9 @@ import { CheckCircle2, Loader2, Send } from "lucide-react";
 
 import {
   DetailedReportRequestInputSchema,
+  IDEA_X_SENDER,
   type ApiResponse,
+  type DetailedDelivery,
 } from "@kol-fit/shared";
 
 import { Button } from "@/components/ui/button";
@@ -13,16 +15,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-// Detailed-report concierge request (Unit 35). Available at any time — the
+// Detailed-report concierge request (Unit 35). Available at any time: the
 // hands-on alternative to the self-serve run. Org/KOL prefill comes from the
-// page (report CTA passes the pair + analysis id).
+// page (report CTA passes the pair + analysis id). Delivery (2026-12-08, owner:
+// no Telegram for leads): an X DM from @tanmayJain5114, which needs the
+// requester to follow it (the API checks), or a company email.
+
+const DELIVERY_OPTIONS: { id: DetailedDelivery; label: string }[] = [
+  { id: "x", label: "X DM" },
+  { id: "email", label: "Email" },
+];
 
 type Props = {
   defaultOrgHandle?: string;
   defaultKolHandle?: string;
   analysisRequestId?: string;
-  /** Signed-in users' email comes from their account; anonymous visitors
-   *  must provide one (Unit 36.1). */
+  /** Kept for the page's API; delivery no longer depends on sign-in. */
   isAuthenticated?: boolean;
 };
 
@@ -30,9 +38,8 @@ export function DetailedRequestForm({
   defaultOrgHandle,
   defaultKolHandle,
   analysisRequestId,
-  isAuthenticated = false,
 }: Props) {
-  const [telegram, setTelegram] = React.useState("");
+  const [deliverVia, setDeliverVia] = React.useState<DetailedDelivery>("x");
   const [xHandle, setXHandle] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [orgHandle, setOrgHandle] = React.useState(defaultOrgHandle ?? "");
@@ -46,13 +53,8 @@ export function DetailedRequestForm({
     event.preventDefault();
     setError(null);
 
-    if (!isAuthenticated && !email.trim()) {
-      setError("Add your email so we can follow up.");
-      return;
-    }
-
-    const payload: Record<string, unknown> = { telegram, xHandle };
-    if (!isAuthenticated && email.trim()) payload.email = email;
+    const payload: Record<string, unknown> = { deliverVia, xHandle };
+    if (deliverVia === "email" && email.trim()) payload.email = email;
     if (orgHandle.trim()) payload.orgHandle = orgHandle;
     if (kolHandle.trim()) payload.kolHandle = kolHandle;
     if (note.trim()) payload.note = note;
@@ -92,12 +94,14 @@ export function DetailedRequestForm({
           Request received
         </div>
         <p className="mt-1.5 text-secondary-foreground">
-          We&apos;ll reach out on Telegram within a day with your curated
-          report.
+          {deliverVia === "x"
+            ? `Your curated report will arrive as an X DM from @${IDEA_X_SENDER.handle} within a day.`
+            : `Your curated report will arrive at ${email.trim().toLowerCase()} within a day.`}
         </p>
         <p className="mt-1.5 text-xs text-secondary-foreground">
-          Keep an eye on your message requests: the first DM from someone you
-          haven&apos;t spoken to lands there rather than your main inbox.
+          {deliverVia === "x"
+            ? "If you don't see it, check your message requests on X."
+            : "If you don't see it, check your spam folder."}
         </p>
       </div>
     );
@@ -105,43 +109,75 @@ export function DetailedRequestForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="dr-telegram">Telegram username</Label>
-          <Input
-            id="dr-telegram"
-            value={telegram}
-            onChange={(e) => setTelegram(e.target.value)}
-            placeholder="@yourname"
-            disabled={loading}
-            required
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="dr-x">Your X handle or profile link</Label>
-          <Input
-            id="dr-x"
-            value={xHandle}
-            onChange={(e) => setXHandle(e.target.value)}
-            placeholder="@you or x.com/you"
-            disabled={loading}
-            required
-          />
+      <div className="space-y-1.5">
+        <Label id="dr-via-label">Send the report by</Label>
+        <div role="radiogroup" aria-labelledby="dr-via-label" className="flex gap-2">
+          {DELIVERY_OPTIONS.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={deliverVia === o.id}
+              onClick={() => {
+                setDeliverVia(o.id);
+                setError(null);
+              }}
+              disabled={loading}
+              className={
+                "min-h-10 rounded-lg border px-4 text-sm font-medium transition-colors " +
+                (deliverVia === o.id
+                  ? "border-transparent bg-accent text-accent-foreground"
+                  : "border-default bg-base text-secondary-foreground hover:bg-elevated")
+              }
+            >
+              {o.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {!isAuthenticated && (
+      <div className="space-y-1.5">
+        <Label htmlFor="dr-x">Your X handle or profile link</Label>
+        <Input
+          id="dr-x"
+          value={xHandle}
+          onChange={(e) => setXHandle(e.target.value)}
+          placeholder="@you or x.com/you"
+          disabled={loading}
+          required
+        />
+      </div>
+
+      {deliverVia === "x" ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-default bg-elevated px-4 py-3 text-sm">
+          <p className="min-w-0 text-secondary-foreground">
+            <span className="font-medium text-foreground">First, follow @{IDEA_X_SENDER.handle} on X.</span>{" "}
+            The report comes as a DM from that account, and we check that you follow it.
+          </p>
+          <a
+            href={`https://x.com/intent/follow?screen_name=${IDEA_X_SENDER.handle}`}
+            target="_blank"
+            rel="noopener"
+            data-track="x_follow_click"
+            data-placement="curated_report"
+            className="inline-flex min-h-10 shrink-0 items-center rounded-lg bg-foreground px-3.5 text-sm font-medium text-[var(--bg-base)] hover:opacity-90"
+          >
+            Follow @{IDEA_X_SENDER.handle}
+          </a>
+        </div>
+      ) : (
         <div className="space-y-1.5">
-          <Label htmlFor="dr-email">Email</Label>
+          <Label htmlFor="dr-email">Company email</Label>
           <Input
             id="dr-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@project.xyz"
+            placeholder="you@yourproject.com"
             disabled={loading}
             required
           />
+          <p className="text-xs text-muted-foreground">Personal addresses like Gmail or Yahoo aren&apos;t accepted.</p>
         </div>
       )}
 

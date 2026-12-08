@@ -62,8 +62,11 @@ export default function PrivacyPage() {
               <LegalTerm>Contact details you choose to give us.</LegalTerm> If
               you request a curated report, ask for a higher analysis allowance,
               or ask to be notified when a report is ready, we store what you
-              enter: an email address, a Telegram handle, an X handle, or a
-              short note.
+              enter: an email address, an X handle, or a short note (older
+              requests may also hold a Telegram handle). A curated report is
+              sent as an X DM, for which we check through TwitterAPI.io (public
+              data) that your handle follows @tanmayJain5114, or to the company
+              email you give.
             </>,
             <>
               <LegalTerm>Free video idea requests.</LegalTerm> If you ask for a
@@ -198,9 +201,8 @@ export default function PrivacyPage() {
               request to us.
             </>,
             <>
-              <LegalTerm>Telegram</LegalTerm>: used to alert the operator to
-              new requests, and to deliver a curated report if you asked for one
-              that way.
+              <LegalTerm>Telegram</LegalTerm>: may be used to alert the operator
+              to new requests. Reports are no longer delivered over Telegram.
             </>,
           ]}
         />

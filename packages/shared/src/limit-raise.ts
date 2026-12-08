@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { normalizeTelegram } from "./detailed.js";
+import { normalizeXHandle } from "./detailed.js";
 
 // Self-serve allowance-raise requests (Unit 47). A signed-in user who has used
 // their lifetime analyses asks to unlock the next rung; the operator approves
@@ -30,7 +30,7 @@ export function nextLimitTier(currentLimit: number): number | null {
   return null;
 }
 
-const TELEGRAM_USERNAME = /^[A-Za-z0-9_]{4,32}$/;
+const X_USERNAME = /^[A-Za-z0-9_]{1,15}$/;
 
 /** "" / whitespace -> undefined, so optional contact fields left blank in the
  *  form don't fail their format checks. */
@@ -38,24 +38,17 @@ const emptyToUndefined = (v: unknown): unknown =>
   typeof v === "string" && v.trim() === "" ? undefined : v;
 
 // Review-contact capture. The user gives one OR MORE ways to reach them for
-// feedback — Telegram, email, and/or another channel — with at least one
-// required (enforced below). Ordered Telegram-first in the UI, but all optional
-// individually.
+// feedback: an X handle, email, and/or another channel, with at least one
+// required (enforced below). X replaced Telegram on 2026-12-08 (owner: no
+// Telegram for leads); old rows keep their contactTelegram.
 export const LimitRaiseRequestInputSchema = z
   .object({
-    contactTelegram: z.preprocess(
+    contactX: z.preprocess(
       emptyToUndefined,
       z
         .string()
-        .transform(normalizeTelegram)
-        .pipe(
-          z
-            .string()
-            .regex(
-              TELEGRAM_USERNAME,
-              "Enter a valid Telegram username (e.g. @yourname)."
-            )
-        )
+        .transform(normalizeXHandle)
+        .pipe(z.string().regex(X_USERNAME, "Enter a valid X handle or profile link."))
         .optional()
     ),
     contactEmail: z.preprocess(
@@ -81,14 +74,14 @@ export const LimitRaiseRequestInputSchema = z
     ),
   })
   .superRefine((val, ctx) => {
-    const hasTelegram = Boolean(val.contactTelegram);
+    const hasX = Boolean(val.contactX);
     const hasEmail = Boolean(val.contactEmail);
     const hasOther = Boolean(val.contactOtherLabel) || Boolean(val.contactOtherValue);
-    if (!hasTelegram && !hasEmail && !hasOther) {
+    if (!hasX && !hasEmail && !hasOther) {
       ctx.addIssue({
         code: "custom",
         message: "Add at least one way to reach you — it's how we say thanks.",
-        path: ["contactTelegram"],
+        path: ["contactX"],
       });
     }
     // "Other" needs both a channel name and a value to be usable.

@@ -141,14 +141,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     });
     // Two channels to the operator (Telegram, plus email when configured) so
     // one failing never loses a lead; email leads also get an acknowledgement.
-    void notifyOperator(summary);
+    void notifyOperator(summary, {
+      subject: `Free video idea request: ${input.brief.slice(0, 60)}`,
+      ...(input.contactChannel === "email" ? { replyTo: input.contactValue } : {}),
+    });
     if (emailEnabled()) {
-      void sendEmail({
-        to: process.env.OPERATOR_EMAIL?.trim() || CONTACT.email,
-        subject: `Free video idea request: ${input.brief.slice(0, 60)}`,
-        text: summary,
-        ...(input.contactChannel === "email" ? { replyTo: input.contactValue } : {}),
-      });
       // The acknowledgement goes to an address the visitor typed, so it must
       // not become a spam relay: no visitor text in it, one per address per
       // day, and its own site-wide hourly cap.

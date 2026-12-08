@@ -14,14 +14,15 @@ import { ContactLinks } from "@/components/contact-links";
  * Placed HERE on purpose: this is the moment the reader has just been handed
  * the thing they came for, which is the highest-willingness point in the whole
  * flow. It asks for exactly one field for the same reason — every extra input
- * at that moment costs conversion, and the richer Telegram + X ask already
+ * at that moment costs conversion, and the richer ask (X handle plus an X
+ * follow or a company email) already
  * exists on the detailed-report form for people with more intent.
  *
  * COPY CONSTRAINT: there is no mail sender wired up in this codebase, so the
  * copy must never promise an automatic email. It promises a human getting back
- * to you, which is what actually happens (the capture pings the operator's
- * Telegram). Do not change this to "we'll email it to you" without building
- * the sender first.
+ * to you, which is what actually happens (the capture alerts the operator by
+ * email). Do not change this to "we'll email it to you" unless an
+ * acknowledgement email is actually sent.
  */
 export function EmailCapture({
   analysisRequestId,

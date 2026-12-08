@@ -29,7 +29,7 @@ export function LimitRequestForm({
   requestedLimit,
   accountEmail,
 }: Props) {
-  const [telegram, setTelegram] = React.useState("");
+  const [xHandle, setXHandle] = React.useState("");
   const [email, setEmail] = React.useState(accountEmail ?? "");
   const [otherLabel, setOtherLabel] = React.useState("");
   const [otherValue, setOtherValue] = React.useState("");
@@ -43,7 +43,7 @@ export function LimitRequestForm({
     setError(null);
 
     const payload: Record<string, unknown> = {};
-    if (telegram.trim()) payload.contactTelegram = telegram;
+    if (xHandle.trim()) payload.contactX = xHandle;
     if (email.trim()) payload.contactEmail = email;
     if (otherLabel.trim()) payload.contactOtherLabel = otherLabel;
     if (otherValue.trim()) payload.contactOtherValue = otherValue;
@@ -105,12 +105,12 @@ export function LimitRequestForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="lr-telegram">Telegram username</Label>
+        <Label htmlFor="lr-x">X handle</Label>
         <Input
-          id="lr-telegram"
-          value={telegram}
-          onChange={(e) => setTelegram(e.target.value)}
-          placeholder="@yourname"
+          id="lr-x"
+          value={xHandle}
+          onChange={(e) => setXHandle(e.target.value)}
+          placeholder="@you or x.com/you"
           disabled={loading}
         />
       </div>

@@ -16,7 +16,7 @@ import {
 } from "@/components/admin/primitives";
 
 // Concierge queue (Unit 35). Fulfillment is manual: the operator DMs the
-// curated report on Telegram, then flips the status here.
+// curated report by X DM or email (Telegram before 2026-12-08), then flips the status here.
 
 const STATUS_TONE: Record<AdminDetailedRequestRow["status"], string> = {
   NEW: "border-accent/50 bg-accent/10 text-accent-ink",
@@ -63,7 +63,7 @@ export function AdminDetailedRequestsTable({
           <>
             <th className="px-3 py-3 font-medium">Requested</th>
             <th className="px-3 py-3 font-medium">Pair</th>
-            <th className="px-3 py-3 font-medium">Telegram</th>
+            <th className="px-3 py-3 font-medium">Send via</th>
             <th className="px-3 py-3 font-medium">X</th>
             <th className="px-3 py-3 font-medium">Email</th>
             <th className="px-3 py-3 font-medium">Note</th>
@@ -97,14 +97,33 @@ export function AdminDetailedRequestsTable({
               )}
             </td>
             <td className="whitespace-nowrap px-3 py-2.5 text-sm">
-              <a
-                href={`https://t.me/${r.telegram}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-accent-ink hover:underline"
-              >
-                @{r.telegram}
-              </a>
+              {r.deliverVia === "x" ? (
+                <span className="text-foreground">
+                  X DM{" "}
+                  <span className="text-xs text-muted-foreground">
+                    {r.xFollows ? "(follows you)" : "(follow not verified)"}
+                  </span>
+                </span>
+              ) : r.deliverVia === "email" ? (
+                r.email ? (
+                  <a href={`mailto:${r.email}`} className="text-accent-ink hover:underline">
+                    Email
+                  </a>
+                ) : (
+                  "Email"
+                )
+              ) : r.telegram ? (
+                <a
+                  href={`https://t.me/${r.telegram}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-accent-ink hover:underline"
+                >
+                  Telegram @{r.telegram}
+                </a>
+              ) : (
+                <Dash />
+              )}
             </td>
             <td className="whitespace-nowrap px-3 py-2.5 text-sm">
               <a

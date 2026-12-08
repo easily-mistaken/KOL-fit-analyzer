@@ -462,6 +462,7 @@ denial-of-wallet exposure without new infrastructure (no Redis; matches the
   rate checks and create run in one transaction behind
   `pg_advisory_xact_lock` on the owner and IP hash, so parallel submissions
   cannot slip past the caps; manual retries are capped at 4 total attempts.
+- **Operator alerts (2026-12-08)** (`apps/web/lib/notify.ts`): every lead alert goes by email to OPERATOR_EMAIL and, when a bot token is set, Telegram; a visitor's first analysis run is Telegram only. Visitors are never asked for Telegram: curated reports and free ideas go out as an X DM from @tanmayJain5114 (follow required, checked) or to a company email.
 - **Operator reports (2026-12-08)** run in the worker on timers, each
   persisted in `AppState` so a restart never repeats one, and emailed through
   `apps/worker/src/operator-email.ts` (Resend): the daily unanswered-lead

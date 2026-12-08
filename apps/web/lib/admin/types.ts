@@ -66,7 +66,10 @@ export type AdminDetailedRequestRow = {
   id: string;
   createdAt: string; // ISO
   status: "NEW" | "SENT" | "DISMISSED";
-  telegram: string;
+  /** Only on requests from before 2026-12-08. */
+  telegram: string | null;
+  deliverVia: string | null;
+  xFollows: boolean | null;
   xHandle: string;
   email: string | null;
   note: string | null;
@@ -86,6 +89,7 @@ export type AdminLimitRaiseRow = {
   currentLimit: number;
   requestedLimit: number;
   contactTelegram: string | null;
+  contactX: string | null;
   contactEmail: string | null;
   contactOtherLabel: string | null;
   contactOtherValue: string | null;

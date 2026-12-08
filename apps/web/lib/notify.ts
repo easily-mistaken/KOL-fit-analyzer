@@ -12,6 +12,8 @@
 // Fire-and-forget: never throws, and a notification failure must never fail the
 // user-facing request. Silent no-op when the env vars are unset.
 
+import { emailEnabled, sendEmail } from "@/lib/email";
+
 const TIMEOUT_MS = 5000;
 
 async function sendTelegramOnce(token: string, chatId: string, text: string): Promise<boolean> {
@@ -34,26 +36,50 @@ async function sendTelegramOnce(token: string, chatId: string, text: string): Pr
 }
 
 /**
- * Best-effort operator ping. Checks Telegram actually accepted it and retries
- * once (2026-12-08: a silently failed ping used to leave a lead in a table
- * nobody was told about). Never throws; resolves to whether it was delivered,
- * and logs a failure so it shows up in journalctl.
+ * Best-effort operator alert, on every channel that is configured: Telegram
+ * (checked and retried once) and, since 2026-12-08, email to OPERATOR_EMAIL.
+ * The email copy matters: the Telegram bot token was revoked and left blank,
+ * and before this only the free-idea form emailed, so curated-report requests
+ * and email leads reached nobody. Never throws; resolves to whether any
+ * channel accepted it, and logs a total failure so it shows up in journalctl.
  */
-export async function notifyOperator(text: string): Promise<boolean> {
+export async function notifyOperator(
+  text: string,
+  opts: { subject?: string; replyTo?: string; email?: boolean } = {}
+): Promise<boolean> {
+  const sends: Promise<boolean>[] = [];
+  if (opts.email !== false && emailEnabled()) {
+    sends.push(
+      sendEmail({
+        to: process.env.OPERATOR_EMAIL?.trim() || "tanmay@overlapx.com",
+        subject: opts.subject ?? text.split("\n")[0].replace(/^\W+\s*/, "").slice(0, 120),
+        text,
+        ...(opts.replyTo ? { replyTo: opts.replyTo } : {}),
+      })
+    );
+  }
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim();
-  if (!token || !chatId) return false;
-  if (await sendTelegramOnce(token, chatId, text)) return true;
-  await new Promise((r) => setTimeout(r, 1500));
-  if (await sendTelegramOnce(token, chatId, text)) return true;
-  console.error("[notify] Telegram operator alert failed twice:", text.split("\n")[0]);
-  return false;
+  if (token && chatId) {
+    sends.push(
+      (async () => {
+        if (await sendTelegramOnce(token, chatId, text)) return true;
+        await new Promise((r) => setTimeout(r, 1500));
+        return sendTelegramOnce(token, chatId, text);
+      })()
+    );
+  }
+  if (sends.length === 0) return false;
+  const delivered = (await Promise.all(sends)).some(Boolean);
+  if (!delivered) console.error("[notify] operator alert not delivered on any channel:", text.split("\n")[0]);
+  return delivered;
 }
 
 /** Compact operator-facing summary of a new detailed-report request. */
 export function buildDetailedRequestNotification(input: {
-  telegram: string;
+  deliverVia: "x" | "email";
   xHandle: string;
+  xFollows?: boolean | null;
   email?: string | null;
   orgHandle?: string | null;
   kolHandle?: string | null;
@@ -63,8 +89,14 @@ export function buildDetailedRequestNotification(input: {
   if (input.orgHandle || input.kolHandle) {
     lines.push(`Pair: @${input.orgHandle ?? "?"} × @${input.kolHandle ?? "?"}`);
   }
-  lines.push(`Telegram: @${input.telegram} | X: @${input.xHandle}`);
-  if (input.email) lines.push(`Email: ${input.email}`);
+  if (input.deliverVia === "x") {
+    const follows = input.xFollows === true ? "follows you" : "follow not checked";
+    lines.push(`Send to: X DM @${input.xHandle} (${follows})`);
+    if (input.email) lines.push(`Email: ${input.email}`);
+  } else {
+    lines.push(`Send to: email ${input.email ?? "?"}`);
+    lines.push(`X: @${input.xHandle}`);
+  }
   if (input.note) {
     const note = input.note.length > 120 ? `${input.note.slice(0, 120)}…` : input.note;
     lines.push(`Note: ${note}`);
@@ -107,7 +139,7 @@ export function buildLimitRaiseNotification(input: {
   email?: string | null;
   currentLimit: number;
   requestedLimit: number;
-  contactTelegram?: string | null;
+  contactX?: string | null;
   contactEmail?: string | null;
   contactOtherLabel?: string | null;
   contactOtherValue?: string | null;
@@ -119,7 +151,7 @@ export function buildLimitRaiseNotification(input: {
   ];
   if (input.email) lines.push(`Account: ${input.email}`);
   const contacts: string[] = [];
-  if (input.contactTelegram) contacts.push(`Telegram @${input.contactTelegram}`);
+  if (input.contactX) contacts.push(`X @${input.contactX}`);
   if (input.contactEmail) contacts.push(`Email ${input.contactEmail}`);
   if (input.contactOtherLabel && input.contactOtherValue) {
     contacts.push(`${input.contactOtherLabel}: ${input.contactOtherValue}`);

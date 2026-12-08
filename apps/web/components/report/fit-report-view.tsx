@@ -542,8 +542,8 @@ export function FitReportView({
             Want the analyst&apos;s cut of this report?
           </p>
           <p className="mt-0.5 text-xs text-secondary-foreground">
-            A hand-curated deep dive on @{meta.kolHandle}, delivered to your
-            Telegram within a day.
+            A hand-curated deep dive on @{meta.kolHandle}, sent by X DM or
+            email within a day.
           </p>
         </div>
         <a
@@ -555,7 +555,7 @@ export function FitReportView({
       </section>
 
       {/* Low-friction alternative to the concierge CTA above (Unit 44). The
-          curated-report ask needs Telegram AND an X handle; plenty of readers
+          curated-report ask needs an X handle and an X follow or a company email; plenty of readers
           are warm but not warm enough for that, and this catches them with one
           field at the point they have just been handed the whole report. */}
       <EmailCapture
