@@ -28,6 +28,25 @@ async function sendTelegram(text: string): Promise<boolean> {
   }
 }
 
+/** Email copy of the digest (Resend), so a dead Telegram bot cannot hide it. */
+async function sendEmail(subject: string, text: string): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.EMAIL_FROM?.trim();
+  if (!key || !from) return false;
+  const to = process.env.OPERATOR_EMAIL?.trim() || "tanmay@overlapx.com";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [to], subject, text }),
+      signal: AbortSignal.timeout(10000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** Builds the reminder text, or null when nothing is waiting. Exported for checks. */
 export async function buildLeadDigest(now = new Date()): Promise<string | null> {
   const waiting = await prisma.videoIdeaRequest.findMany({
@@ -65,7 +84,9 @@ export function startLeadDigest(): void {
       const last = await prisma.appState.findUnique({ where: { key: SENT_KEY } });
       if (last?.value === day) return;
       const text = await buildLeadDigest(now);
-      if (text === null || (await sendTelegram(text))) {
+      // Sent if either channel accepted it (both are tried).
+      const delivered = text === null ? true : (await Promise.all([sendTelegram(text), sendEmail("Free video idea requests waiting for a reply", text)])).some(Boolean);
+      if (delivered) {
         await prisma.appState.upsert({
           where: { key: SENT_KEY },
           create: { key: SENT_KEY, value: day },

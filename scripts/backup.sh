@@ -24,13 +24,23 @@ trap 'rm -rf "$WORK"' EXIT
 envval() { grep -E "^$1=" "$APP_ENV" | tail -1 | cut -d= -f2- | sed -e 's/^["'"'"']//' -e 's/["'"'"']$//'; }
 
 notify_fail() {
-  local token chat
+  local token chat key from to msg
+  msg="⚠️ overlapx.com nightly backup FAILED at step: $1. Check: journalctl -u overlapx-backup -n 50"
   token=$(envval TELEGRAM_BOT_TOKEN || true)
   chat=$(envval TELEGRAM_ADMIN_CHAT_ID || true)
-  [ -n "$token" ] && [ -n "$chat" ] || return 0
-  curl -s -m 10 -X POST "https://api.telegram.org/bot$token/sendMessage" \
-    --data-urlencode "chat_id=$chat" \
-    --data-urlencode "text=⚠️ overlapx.com nightly backup FAILED at step: $1. Check: journalctl -u overlapx-backup -n 50" >/dev/null || true
+  if [ -n "$token" ] && [ -n "$chat" ]; then
+    curl -s -m 10 -X POST "https://api.telegram.org/bot$token/sendMessage" \
+      --data-urlencode "chat_id=$chat" --data-urlencode "text=$msg" >/dev/null || true
+  fi
+  # Email too (Resend), so a dead Telegram bot cannot hide a failed backup.
+  key=$(envval RESEND_API_KEY || true)
+  from=$(envval EMAIL_FROM || true)
+  to=$(envval OPERATOR_EMAIL || true); to=${to:-tanmay@overlapx.com}
+  if [ -n "$key" ] && [ -n "$from" ]; then
+    python3 -c 'import json,sys; print(json.dumps({"from":sys.argv[1],"to":[sys.argv[2]],"subject":"overlapx.com backup FAILED","text":sys.argv[3]}))' "$from" "$to" "$msg" |
+      curl -s -m 15 -o /dev/null -X POST https://api.resend.com/emails \
+        -H "Authorization: Bearer $key" -H "Content-Type: application/json" --data-binary @- || true
+  fi
 }
 step=setup
 trap 'notify_fail "$step"' ERR
