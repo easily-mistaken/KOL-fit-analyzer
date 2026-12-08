@@ -24,8 +24,10 @@ Measure with the monthly AI-visibility email (`apps/worker/src/ai-visibility.ts`
 
 - Copy below, word for word. Same name ("OverlapX", never "Overlap X" or
   "OverlapX Studio"), same URL (https://overlapx.com), same email.
-- No prices anywhere (owner decision). Where a field is required, use the
-  lowest option or "Contact for a quote".
+- No prices on overlapx.com (owner decision). Directories that require one
+  (owner, 2026-12-08): lowest budget range only, Sortlist starting price
+  EUR 1000, DesignRush hourly $25-49 and minimum budget $1,000-$10,000;
+  Clutch takes N/A.
 - Credited clients only: Outcome, R8, Webacy, Nosana, Avena, CashXChain.
   Never name Superteam, World or Build Station Georgia.
 - No em or en dashes.
@@ -88,12 +90,12 @@ not to make a LinkedIn company page for now.
 | # | Where | Why it matters | Status | Profile URL |
 |---|-------|----------------|--------|-------------|
 | 1 | LinkedIn company page | Strongest entity signal; Google and AI read it | skipped by owner for now | |
-| 2 | Clutch (free profile) | Among the most-cited sources in AI agency answers; rank needs 2-3 client reviews | todo | |
-| 3 | Sortlist (free profile) | Also in every major AI engine's top cited sources | todo | |
-| 4 | Crunchbase (free) | Company facts source for AI tools and data sites | todo | |
-| 5 | DesignRush (free listing) | Has crypto-filtered video production lists that rank on Google | todo | |
-| 6 | GoodFirms (free) | Agency directory, indexed lists by service | todo | |
-| 7 | Product Hunt: launch Creator Fit | Free tool, a real launch page that AI and Google index; links back | todo | |
+| 2 | Clutch (free profile) | Among the most-cited sources in AI agency answers; rank needs 2-3 client reviews | steps 1-3 filled (goal, company, size N/A); owner to fill HQ address and phone, then service lines | |
+| 3 | Sortlist (free profile) | Also in every major AI engine's top cited sources | profile filled (team 2, English, Video Production from EUR 1000); owner to add address and phone, then manager account | |
+| 4 | Crunchbase (free) | Company facts source for AI tools and data sites | owner signup in progress | |
+| 5 | DesignRush (free listing) | Has crypto-filtered video production lists that rank on Google | step 1 saved as draft (rate $25, budget $1,000-$10,000); owner to add phone | |
+| 6 | GoodFirms (free) | Agency directory, indexed lists by service | owner signup needed | |
+| 7 | Product Hunt: launch Creator Fit | Free tool, a real launch page that AI and Google index; links back | copy ready, gallery in `~/overlapx-assets/listing/producthunt/`; waiting for a report link from the owner | |
 | 8 | Client reviews on Clutch from Avena, Webacy, CashXChain | Reviews are what move Clutch lists; ask the clients who gave testimonials | todo | |
 
 ## Product Hunt: Creator Fit
