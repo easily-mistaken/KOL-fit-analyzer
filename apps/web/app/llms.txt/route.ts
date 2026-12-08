@@ -57,7 +57,6 @@ export function GET() {
     "",
     `- [Book a call](${CONTACT.calendly})`,
     `- [X](${CONTACT.x.url})`,
-    `- [Telegram](${CONTACT.telegram.url})`,
     `- [LinkedIn](${CONTACT.linkedin})`,
     `- [Email](mailto:${CONTACT.email}): ${CONTACT.email}`,
     "",

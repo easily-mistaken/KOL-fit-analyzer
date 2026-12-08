@@ -8,6 +8,7 @@ build/
 .next-new/
 .next-old/
 .next-failed/
+.next-check/
 out/
 *.tsbuildinfo
 

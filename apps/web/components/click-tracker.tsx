@@ -18,7 +18,6 @@ function eventFor(href: string): TrackEvent | null {
   }
   if (url.hostname.endsWith("calendly.com")) return "book_call_click";
   if (url.href.toLowerCase().startsWith(CONTACT.x.url.toLowerCase())) return "dm_x_click";
-  if (url.href.toLowerCase().startsWith(CONTACT.telegram.url.toLowerCase())) return "telegram_click";
   if (url.hostname === new URL(LAUNCH_GALLERY.url).hostname) return "launch_gallery_click";
   if (url.origin === window.location.origin && url.pathname === "/free-video-idea") return "free_idea_click";
   return null;

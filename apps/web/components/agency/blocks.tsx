@@ -200,8 +200,8 @@ export function PricingFactors() {
       </Reveal>
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <BookCallButton size="lg" label="Get a quote" />
-        <GhostLink href={CONTACT.telegram.url} size="lg" external>
-          Message on Telegram
+        <GhostLink href={CONTACT.x.url} size="lg" external>
+          DM on X
         </GhostLink>
       </div>
     </>
@@ -315,9 +315,6 @@ export function FinalCta() {
           <BookCallButton size="lg" />
           <GhostLink href={CONTACT.x.url} size="lg" external>
             DM on X
-          </GhostLink>
-          <GhostLink href={CONTACT.telegram.url} size="lg" external>
-            Telegram
           </GhostLink>
         </div>
         <p className="relative mt-6 text-secondary-foreground" data-placement="final_cta">

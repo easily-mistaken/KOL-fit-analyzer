@@ -313,7 +313,7 @@ Set these in the platform's env settings (not a committed file). See
 | `APP_SECRET` | server-only random hex; signs admin sessions and keys the client-IP hashes |
 | `MAX_DAILY_SPEND_USD`, `MAX_ANALYSES_PER_*` | cost/abuse caps |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_ADMIN_CHAT_ID` | **private** bot that DMs *you* when a lead lands; never shown to users |
-| `NEXT_PUBLIC_CONTACT_TELEGRAM`, `NEXT_PUBLIC_CONTACT_X` | your handles, shown on finished reports |
+| `NEXT_PUBLIC_CONTACT_X` | your X handle, shown on finished reports (Telegram removed 2026-12-09) |
 
 ### Agency video files (Unit 54)
 

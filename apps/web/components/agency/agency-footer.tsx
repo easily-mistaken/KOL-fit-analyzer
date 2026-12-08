@@ -33,7 +33,6 @@ const COLUMNS = [
     title: "Connect",
     links: [
       { href: CONTACT.x.url, label: "X", external: true },
-      { href: CONTACT.telegram.url, label: "Telegram", external: true },
       { href: CONTACT.linkedin, label: "LinkedIn", external: true },
       { href: `mailto:${CONTACT.email}`, label: CONTACT.email, external: true },
     ],

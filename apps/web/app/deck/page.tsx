@@ -421,7 +421,6 @@ function StartSlide() {
   const rows = [
     { k: "Book a call", v: CONTACT.calendly.replace("https://", ""), href: CONTACT.calendly },
     { k: "X", v: `@${CONTACT.x.handle}`, href: CONTACT.x.url },
-    { k: "Telegram", v: `@${CONTACT.telegram.handle}`, href: CONTACT.telegram.url },
     { k: "Email", v: CONTACT.email, href: `mailto:${CONTACT.email}` },
     { k: "LinkedIn", v: CONTACT.linkedin.replace("https://www.", ""), href: CONTACT.linkedin },
   ];

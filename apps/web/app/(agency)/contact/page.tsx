@@ -1,4 +1,4 @@
-import { ArrowUpRight, AtSign, Briefcase, Mail, Send } from "lucide-react";
+import { ArrowUpRight, AtSign, Briefcase, Mail } from "lucide-react";
 
 import { Reveal } from "@/components/agency/reveal";
 import { Section, SectionHeading } from "@/components/agency/section";
@@ -7,13 +7,12 @@ import { pageMetadata } from "@/lib/agency/seo";
 
 export const metadata = pageMetadata({
   title: "Contact OverlapX: book a 15-minute call",
-  description: `Book a 15-minute call with OverlapX to plan your next video, or reach us on X, Telegram, LinkedIn or email. Videos ship in ${TURNAROUND}.`,
+  description: `Book a 15-minute call with OverlapX to plan your next video, or reach us on X, LinkedIn or email. Videos ship in ${TURNAROUND}.`,
   path: "/contact",
 });
 
 const CHANNELS = [
   { label: "X", value: `@${CONTACT.x.handle}`, href: CONTACT.x.url, icon: AtSign },
-  { label: "Telegram", value: `@${CONTACT.telegram.handle}`, href: CONTACT.telegram.url, icon: Send },
   { label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}`, icon: Mail },
   { label: "LinkedIn", value: "Tanmay Jain", href: CONTACT.linkedin, icon: Briefcase },
 ] as const;

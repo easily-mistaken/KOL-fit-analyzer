@@ -88,7 +88,7 @@ export function homeJsonLd() {
         disambiguatingDescription:
           "OverlapX is a video production studio that brands hire to make launch videos, motion graphics and AI films for X (Twitter). It is a service, not a video editing or clipping app.",
         email: CONTACT.email,
-        sameAs: [CONTACT.x.url, CONTACT.linkedin, CONTACT.telegram.url],
+        sameAs: [CONTACT.x.url, CONTACT.linkedin],
         priceRange: "$$",
         areaServed: "Worldwide",
         // The phrases buyers (and AI assistants answering them) actually use.

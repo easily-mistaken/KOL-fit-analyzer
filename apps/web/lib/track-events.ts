@@ -6,7 +6,7 @@ export const TRACK_EVENTS = [
   "book_call_click", // any link to Calendly
   "call_booked", // Calendly's embed reported a scheduled event (/contact)
   "dm_x_click",
-  "telegram_click",
+  "telegram_click", // no longer fired: Telegram links left the site 2026-12-09; kept for old rows
   "free_idea_click", // a link to /free-video-idea
   "launch_gallery_click",
   "idea_form_start",

@@ -14,7 +14,6 @@
 export const CONTACT = {
   calendly: "https://calendly.com/tanmayjain4477/quick-call",
   x: { handle: "tanmayJain5114", url: "https://x.com/tanmayJain5114" },
-  telegram: { handle: "tanmayjain5114", url: "https://t.me/tanmayjain5114" },
   linkedin: "https://www.linkedin.com/in/tanmay-jain5/",
   email: "tanmay@overlapx.com",
 } as const;

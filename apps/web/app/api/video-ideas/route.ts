@@ -74,7 +74,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     ]);
     if (mine >= PER_CLIENT_PER_DAY || fromIp >= PER_CLIENT_PER_DAY) {
       return json(
-        err("rate_limited", "We already have your request. Message us on X or Telegram if you need anything else."),
+        err("rate_limited", "We already have your request. Message us on X or by email if you need anything else."),
         429
       );
     }
